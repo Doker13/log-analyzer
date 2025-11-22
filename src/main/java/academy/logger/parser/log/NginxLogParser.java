@@ -1,4 +1,4 @@
-package academy.logger.parser;
+package academy.logger.parser.log;
 
 import java.util.Optional;
 import java.util.regex.Matcher;

@@ -1,4 +1,4 @@
-package academy.logger.parser;
+package academy.logger.parser.log;
 
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -11,8 +11,8 @@ import java.util.regex.Matcher;
 public class LogParserService {
     private static final Logger log = LoggerFactory.getLogger(LogParserService.class);
 
-    private final NginxLogParser parser = new NginxLogParser();
-    private final NginxLogMapper mapper = new NginxLogMapper();
+    private final LogParser parser = new NginxLogParser();
+    private final LogMapper mapper = new NginxLogMapper();
 
     public List<AccessLogEntry> parse(@NotNull List<String> lines) {
         List<AccessLogEntry> entries = new ArrayList<>();

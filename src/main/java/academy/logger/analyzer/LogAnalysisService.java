@@ -1,6 +1,6 @@
 package academy.logger.analyzer;
 
-import academy.logger.parser.AccessLogEntry;
+import academy.logger.parser.log.AccessLogEntry;
 import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Optional;

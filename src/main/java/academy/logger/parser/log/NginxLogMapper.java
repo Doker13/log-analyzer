@@ -1,11 +1,11 @@
-package academy.logger.parser;
+package academy.logger.parser.log;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.regex.Matcher;
 
-public class NginxLogMapper {
+public class NginxLogMapper implements LogMapper {
 
     private static final DateTimeFormatter TIME_FORMATTER =
         DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);

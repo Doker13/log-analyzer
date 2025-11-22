@@ -1,6 +1,6 @@
 package academy.logger.analyzer;
 
-import academy.logger.parser.AccessLogEntry;
+import academy.logger.parser.log.AccessLogEntry;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
