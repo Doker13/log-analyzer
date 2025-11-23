@@ -39,8 +39,8 @@ public class LocalDateTimeConverter implements CommandLine.ITypeConverter<LocalD
     };
 
     @Override
-    public LocalDateTime convert(@NotNull String value) {
-        if (value.trim().isEmpty()) {
+    public LocalDateTime convert(String value) {
+        if (value == null || value.trim().isEmpty()) {
             throw new CommandLine.TypeConversionException("Date cannot be empty");
         }
 

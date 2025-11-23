@@ -11,7 +11,7 @@ public class JSONResultMapper implements ResultMapper {
     public String toString(AnalysisResult analysisResult) throws JsonProcessingException {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS); // важно!
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         return objectMapper.writerWithDefaultPrettyPrinter()
             .writeValueAsString(analysisResult);
     }

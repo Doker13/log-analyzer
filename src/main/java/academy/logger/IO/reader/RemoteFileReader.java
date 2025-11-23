@@ -8,6 +8,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,31 +16,39 @@ import java.util.Map;
 
 public class RemoteFileReader implements FileContentReader {
 
-    private final HttpClient client = HttpClient.newHttpClient();
+    private static final Duration TIMEOUT = Duration.ofSeconds(3);
 
+    private final HttpClient client = HttpClient.newBuilder()
+        .connectTimeout(TIMEOUT)
+        .build();
+
+    @Override
     public Map<String, List<String>> read(List<ResolvedPath> resolved) throws IOException {
         String path = resolved.getFirst().path();
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create(path))
+            .timeout(TIMEOUT)
             .GET()
             .build();
 
         HttpResponse<String> response;
-
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (java.net.http.HttpTimeoutException e) {
+            throw new IOException("Request timed out after " + TIMEOUT.toSeconds() + " seconds: " + path);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Remote request interrupted");
+            throw new IOException("Remote request interrupted", e);
+        } catch (Exception e) {
+            throw new IOException("Failed to download file from " + path, e);
         }
 
         if (response.statusCode() == 404) {
             throw new IOException("Remote file not found (404): " + path);
         }
-
         if (response.statusCode() != 200) {
-            throw new IOException("Failed to fetch remote file: " + response.statusCode());
+            throw new IOException("Server returned error: " + response.statusCode() + " for " + path);
         }
 
         List<String> lines = new ArrayList<>();
@@ -54,8 +63,6 @@ public class RemoteFileReader implements FileContentReader {
 
         Map<String, List<String>> result = new HashMap<>();
         result.put(fileName, lines);
-
         return result;
     }
 }
-
