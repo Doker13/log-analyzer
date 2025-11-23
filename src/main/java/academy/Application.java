@@ -2,37 +2,108 @@ package academy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import academy.logger.IO.reader.FileReaderService;
+import academy.logger.IO.writer.FileWriterService;
+import academy.logger.IO.writer.FormatType;
+import academy.logger.analyzer.AnalysisResult;
+import academy.logger.analyzer.LogAnalysisService;
+import academy.logger.parser.AccessLogEntry;
+import academy.logger.parser.LogParserService;
+import academy.logger.render.AsciiDocResultMapper;
+import academy.logger.render.JSONResultMapper;
+import academy.logger.render.MarkdownResultMapper;
+import academy.logger.render.ResultMapper;
+import academy.logger.render.ResultRenderService;
+import academy.logger.util.LocalDateTimeConverter;
+import academy.logger.util.TimeValidator;
 import picocli.CommandLine;
-import picocli.CommandLine.Command;
 
-@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
+@CommandLine.Command(
+    name = "nginx-logs-analyzer",
+    version = "1.0",
+    mixinStandardHelpOptions = true,
+    description = "Nginx logs analyzer CLI application.")
+
 public class Application implements Runnable {
 
     private static final String UNDEFINED_PARAMETER = "undefined";
 
+    private final FileReaderService fileReader = new FileReaderService();
+    private final FileWriterService fileWriter = new FileWriterService();
+    private final LogParserService logParser = new LogParserService();
+    private final LogAnalysisService logAnalysis = new LogAnalysisService();
+
     public static void main(String[] args) {
         // Логирование входных параметров для проверки работоспособности black-box тестов
-        debugArgs(Arrays.asList(args));
+        // debugArgs(Arrays.asList(args));
 
-        // Запуск программы
-        int exitCode = new CommandLine(new Application()).execute(args);
-        System.exit(exitCode);
+        CommandLine cmd = new CommandLine(new Application());
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        int exit = cmd.execute(args);
+        System.exit(exit);
     }
+
+    @CommandLine.Option(
+        names = {"-p", "--path"},
+        required = true,
+        description = "Path to file (Remote or local)")
+    private String inputPath;
+
+    @CommandLine.Option(
+        names = {"-o", "--output"},
+        required = true,
+        description = "Path output to file")
+    private String outputPath;
+
+    @CommandLine.Option(
+        names = {"-fmt", "--format"},
+        required = true,
+        description = "Output file format")
+    private FormatType format;
+
+    @CommandLine.Option(
+        names = {"-f", "--from"},
+        description = "From date",
+        converter = LocalDateTimeConverter.class)
+    private LocalDateTime from;
+
+    @CommandLine.Option(
+        names = {"-t", "--to"},
+        description = "To date",
+        converter = LocalDateTimeConverter.class)
+    private LocalDateTime to;
 
     @Override
     public void run() {
-        // реализуйте логику по парсингу лог-файлов :)
+        ResultMapper resultMapper = null;
+        switch (format) {
+            case ASCII_DOC -> resultMapper = new AsciiDocResultMapper();
+            case MARKDOWN -> resultMapper = new MarkdownResultMapper();
+            case JSON -> resultMapper = new JSONResultMapper();
+        }
+        ResultRenderService resultRender = new ResultRenderService(resultMapper);
+
+        try {
+            TimeValidator.isValidTime(from, to);
+            Map<String, List<String>> input = fileReader.read(inputPath);
+            List<AccessLogEntry> logEntries = logParser.parse(input, from, to);
+            AnalysisResult analysisResult = logAnalysis.analyze(logEntries);
+            String resultStr = resultRender.toString(analysisResult);
+            fileWriter.write(resultStr, outputPath, format);
+        } catch (Exception e) {
+            System.err.println("Error: " + e.getMessage());
+        }
     }
 
-    // Note: нужно только для отладки, удалить в случае ненадобности
     @Deprecated(forRemoval = true)
     private static void debugArgs(List<String> args) {
         var argsPerParam = getArgumentsPerParameter(args);
