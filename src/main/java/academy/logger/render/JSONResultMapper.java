@@ -1,13 +1,16 @@
-package academy.logger.parser.result;
+package academy.logger.render;
 
 import academy.logger.analyzer.AnalysisResult;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 public class JSONResultMapper implements ResultMapper {
 
     public String toString(AnalysisResult analysisResult) throws JsonProcessingException {
         ObjectMapper objectMapper = new ObjectMapper();
-        return objectMapper.writeValueAsString(analysisResult);
+        objectMapper.registerModule(new JavaTimeModule());
+        return objectMapper.writerWithDefaultPrettyPrinter()
+            .writeValueAsString(analysisResult);
     }
 }

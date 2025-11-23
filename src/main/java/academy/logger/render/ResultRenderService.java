@@ -1,4 +1,4 @@
-package academy.logger.parser.result;
+package academy.logger.render;
 
 import academy.logger.analyzer.AnalysisResult;
 import org.jetbrains.annotations.NotNull;
@@ -7,7 +7,7 @@ public class ResultRenderService {
 
     private final ResultMapper resultMapper;
 
-    ResultRenderService(ResultMapper resultMapper) {
+    public ResultRenderService(ResultMapper resultMapper) {
         this.resultMapper = resultMapper;
     }
 

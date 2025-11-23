@@ -1,4 +1,4 @@
-package academy.logger.parser.result;
+package academy.logger.render;
 
 
 import academy.logger.analyzer.AnalysisResult;
