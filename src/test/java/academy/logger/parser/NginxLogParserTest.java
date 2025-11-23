@@ -1,4 +1,4 @@
-package academy.logger.parser.log;
+package academy.logger.parser;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
