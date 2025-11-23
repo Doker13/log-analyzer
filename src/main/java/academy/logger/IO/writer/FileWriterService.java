@@ -8,7 +8,7 @@ public class FileWriterService {
     private final FileWriter fileWriter = new LocalFileWriter();
 
     public void write (String str, String path, FormatType fileFormat) throws IOException {
-        fileFormatValidator.validate(str, fileFormat);
+        fileFormatValidator.validate(path, fileFormat);
 
         try {
             fileWriter.write(str, path);

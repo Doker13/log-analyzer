@@ -3,6 +3,7 @@ package academy.logger.analyzer;
 import academy.logger.parser.AccessLogEntry;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
     private static final int SCALE = 2;
     private static final int MAX_SIZE_RESOURCES = 10;
 
-    public AnalysisResult analyze(List<AccessLogEntry> entries) {
+    public AnalysisResult analyze(List<AccessLogEntry> entries, List<String> fileNames) {
 
         int total = entries.size();
 
@@ -68,7 +69,8 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
                 int count = e.getValue().intValue();
                 BigDecimal percentage = total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(THRESHOLD * count / total);
                 percentage = percentage.setScale(SCALE, RoundingMode.HALF_UP);
-                return new RequestPerDate(date, count, percentage);
+                DayOfWeek weekday = date.getDayOfWeek();
+                return new RequestPerDate(date, weekday, count, percentage);
             })
             .collect(Collectors.toList());
 
@@ -83,7 +85,7 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
             BigDecimal.valueOf(max).setScale(SCALE, RoundingMode.HALF_UP),
             p95.setScale(SCALE, RoundingMode.HALF_UP));
 
-        return new AnalysisResult(total, responseSize, topResources, responseCodes, requestsPerDate, uniqueProtocols);
+        return new AnalysisResult(fileNames, total, responseSize, topResources, responseCodes, requestsPerDate, uniqueProtocols);
     }
 
     private static BigDecimal computeAverage(List<Long> values) {
@@ -96,14 +98,24 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
 
     private static BigDecimal computePercentile(List<Long> values) {
         if (values.isEmpty()) return BigDecimal.ZERO.setScale(SCALE, RoundingMode.HALF_UP);
+
         List<Long> sorted = new ArrayList<>(values);
         Collections.sort(sorted);
         int n = sorted.size();
-        double rank = NginxLogAnalyzer.PERCENTILE / THRESHOLD * n;
-        int index = (int) Math.ceil(rank) - 1;
-        if (index < 0) index = 0;
-        if (index >= n) index = n - 1;
-        long value = sorted.get(index);
-        return BigDecimal.valueOf(value).setScale(SCALE, RoundingMode.HALF_UP);
+
+        double p = PERCENTILE / 100.0;
+        double rank = p * (n - 1);
+        int index = (int) rank;
+        double fraction = rank - index;
+
+        if (index >= n - 1) {
+            return BigDecimal.valueOf(sorted.get(n - 1)).setScale(SCALE, RoundingMode.HALF_UP);
+        }
+
+        long lower = sorted.get(index);
+        long upper = sorted.get(index + 1);
+        double result = lower + fraction * (upper - lower);
+
+        return BigDecimal.valueOf(result).setScale(SCALE, RoundingMode.HALF_UP);
     }
 }

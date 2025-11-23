@@ -652,7 +652,7 @@
                         </manifest>
                     </archive>
 
-                    <finalName>project-1.0</finalName>
+                    <finalName>hw3-logs-1.0</finalName>
                     <appendAssemblyId>false</appendAssemblyId>
                 </configuration>
 
@@ -666,7 +666,6 @@
                     </execution>
                 </executions>
             </plugin>
-
         </plugins>
     </build>
 </project>

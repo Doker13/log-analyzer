@@ -2,13 +2,15 @@ package academy.logger.parser;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.Locale;
 import java.util.regex.Matcher;
 
 public class NginxLogMapper implements LogMapper {
 
-    private static final DateTimeFormatter TIME_FORMATTER =
-        DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
+    private static final DateTimeFormatter TIME_FORMATTER = new DateTimeFormatterBuilder()
+        .appendPattern("d/MMM/yyyy:HH:mm:ss Z")
+        .toFormatter(Locale.ENGLISH);
 
     public AccessLogEntry toEntry(Matcher m) {
         String remoteAddr = m.group(1);

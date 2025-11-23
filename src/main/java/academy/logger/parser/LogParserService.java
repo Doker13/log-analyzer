@@ -29,6 +29,7 @@ public class LogParserService {
             for (String line : lines) {
                 if (line == null || line.isBlank()) {
                     log.warn("Empty log line in file {} at line {}", fileName, lineIndex);
+                    System.out.println("Empty log line in file " + fileName + " at line " + lineIndex);
                     lineIndex++;
                     continue;
                 }
@@ -36,6 +37,7 @@ public class LogParserService {
                 Optional<Matcher> parsed = parser.parseLine(line);
                 if (parsed.isEmpty()) {
                     log.warn("Malformed log line in file {} at line {}: {}", fileName, lineIndex, line.trim());
+                    System.out.println("Malformed log line in file " + fileName + " at line " + lineIndex + ": " + line);
                     lineIndex++;
                     continue;
                 }
@@ -46,6 +48,8 @@ public class LogParserService {
                 } catch (Exception ex) {
                     log.warn("Failed to map log in file {} at line {}: {} - error: {}",
                         fileName, lineIndex, line.trim(), ex.getMessage());
+                    System.out.println("Failed to map log in file " + fileName + " at line " + lineIndex + ": " + line + " - error: " + ex.getMessage());
+                    continue;
                 }
 
                 LocalDateTime logTime = Objects.requireNonNull(logEntry).timeLocal().toLocalDateTime();

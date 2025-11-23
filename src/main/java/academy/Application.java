@@ -1,5 +1,6 @@
 package academy;
 
+import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -96,12 +97,17 @@ public class Application implements Runnable {
             TimeValidator.isValidTime(from, to);
             Map<String, List<String>> input = fileReader.read(inputPath);
             List<AccessLogEntry> logEntries = logParser.parse(input, from, to);
-            AnalysisResult analysisResult = logAnalysis.analyze(logEntries);
+            AnalysisResult analysisResult = logAnalysis.analyze(logEntries, input.keySet().stream().toList());
             String resultStr = resultRender.toString(analysisResult);
             fileWriter.write(resultStr, outputPath, format);
+        } catch (IllegalArgumentException | FileNotFoundException e) {
+            System.err.println("Invalid data: " + e.getMessage());
+            System.exit(2);
         } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
+            System.err.println("Unexpected error: " + e.getMessage());
+            System.exit(1);
         }
+        System.exit(0);
     }
 
     @Deprecated(forRemoval = true)

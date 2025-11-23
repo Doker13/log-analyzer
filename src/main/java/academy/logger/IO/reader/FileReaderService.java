@@ -12,15 +12,15 @@ public class FileReaderService {
     private final FileContentReader localReader = new LocalFileReader();
     private final FileContentReader remoteReader = new RemoteFileReader();
 
-    public Map<String, List<String>> read(@NotNull String path) throws IOException {
+    public Map<String, List<String>> read(@NotNull String paths) throws IOException {
         List<ResolvedPath> resolved = null;
         try {
-            resolved = pathResolver.resolve(path);
+            resolved = pathResolver.resolve(paths);
         } catch (Exception e) {
-            throw new IllegalArgumentException("Error resolving path " + path + ": " + e.getMessage());
+            throw new IllegalArgumentException("Error resolving path " + paths + ": " + e.getMessage());
         }
         if (resolved.isEmpty()) {
-            throw new FileNotFoundException("No files was found on path " + path);
+            throw new FileNotFoundException("No files was found on path " + paths);
         }
 
         ResolvedPath rp = resolved.getFirst();
@@ -32,7 +32,7 @@ public class FileReaderService {
                 return localReader.read(resolved);
             }
         } catch (IOException e) {
-            throw new IOException("Error reading file: " + e.getMessage());
+            throw new IllegalArgumentException("Error reading file: " + e.getMessage());
         }
     }
 }
