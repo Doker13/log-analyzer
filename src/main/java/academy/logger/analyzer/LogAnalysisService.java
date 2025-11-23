@@ -1,8 +1,8 @@
 package academy.logger.analyzer;
 
 import academy.logger.parser.AccessLogEntry;
-import org.jetbrains.annotations.NotNull;
 import java.util.List;
+import org.jetbrains.annotations.NotNull;
 
 public class LogAnalysisService {
 

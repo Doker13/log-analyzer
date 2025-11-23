@@ -1,16 +1,5 @@
 package academy;
 
-import java.io.FileNotFoundException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.IO.writer.FileWriterService;
 import academy.logger.IO.writer.FormatType;
@@ -25,6 +14,17 @@ import academy.logger.render.ResultMapper;
 import academy.logger.render.ResultRenderService;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
+import java.io.FileNotFoundException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import picocli.CommandLine;
 
 @CommandLine.Command(

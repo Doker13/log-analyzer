@@ -1,8 +1,8 @@
 package academy.logger.parser;
 
+import java.util.regex.Matcher;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import java.util.regex.Matcher;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class NginxLogMapperTest {

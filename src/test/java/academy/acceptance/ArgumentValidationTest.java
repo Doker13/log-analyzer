@@ -1,19 +1,15 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.stream.Stream;
-
 import academy.Application;
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.IO.writer.FileWriterService;
 import academy.logger.IO.writer.FormatType;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,6 +18,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 public class ArgumentValidationTest {

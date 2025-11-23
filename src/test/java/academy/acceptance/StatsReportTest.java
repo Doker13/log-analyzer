@@ -1,13 +1,7 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import academy.logger.IO.reader.FileReaderService;
-import academy.logger.IO.writer.FileWriterService;
 import academy.logger.IO.writer.FormatType;
 import academy.logger.analyzer.AnalysisResult;
-import academy.logger.parser.LogMapper;
 import academy.logger.render.AsciiDocResultMapper;
 import academy.logger.render.JSONResultMapper;
 import academy.logger.render.MarkdownResultMapper;
@@ -16,14 +10,12 @@ import academy.logger.render.ResultRenderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 public class StatsReportTest {
 

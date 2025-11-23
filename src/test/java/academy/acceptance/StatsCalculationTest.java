@@ -1,38 +1,26 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.IO.writer.FileWriterService;
 import academy.logger.IO.writer.FormatType;
 import academy.logger.analyzer.AnalysisResult;
 import academy.logger.analyzer.LogAnalysisService;
 import academy.logger.parser.AccessLogEntry;
-import academy.logger.parser.LogParser;
 import academy.logger.parser.LogParserService;
-import academy.logger.parser.NginxLogParser;
 import academy.logger.render.JSONResultMapper;
 import academy.logger.render.ResultMapper;
 import academy.logger.render.ResultRenderService;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class StatsCalculationTest {
 
