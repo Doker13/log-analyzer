@@ -7,14 +7,19 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RemoteFileReader implements FileContentReader {
 
     private final HttpClient client = HttpClient.newHttpClient();
 
-    public List<String> read(String path) throws IOException {
+    public Map<String, List<String>> read(List<ResolvedPath> resolved) throws IOException {
+        String path = resolved.getFirst().path();
+
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create(path))
             .GET()
@@ -45,7 +50,12 @@ public class RemoteFileReader implements FileContentReader {
             }
         }
 
-        return lines;
+        String fileName = Paths.get(URI.create(path).getPath()).getFileName().toString();
+
+        Map<String, List<String>> result = new HashMap<>();
+        result.put(fileName, lines);
+
+        return result;
     }
 }
 

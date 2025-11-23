@@ -1,23 +1,19 @@
 package academy.logger.IO.writer;
 
+import java.io.IOException;
+
 public class FileWriterService {
 
     private final FileFormatValidator fileFormatValidator = new FileFormatValidator();
-    private final FileWriter writer = new LocalFileWriter();
+    private final FileWriter fileWriter = new LocalFileWriter();
 
-
-    public void write (String str, String path) {
-        try {
-            fileFormatValidator.validate(str);
-        } catch (Exception e) {
-            System.err.println("Error in file format: " + e.getMessage());
-            return;
-        }
+    public void write (String str, String path, FormatType fileFormat) throws IOException {
+        fileFormatValidator.validate(str, fileFormat);
 
         try {
-            writer.write(str, path);
+            fileWriter.write(str, path);
         } catch (Exception e) {
-            System.err.println("Error writing to file: " + e.getMessage());
+            throw new IOException("Error saving to file: " + e.getMessage());
         }
     }
 }

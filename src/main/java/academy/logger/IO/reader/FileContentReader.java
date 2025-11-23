@@ -2,7 +2,8 @@ package academy.logger.IO.reader;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public interface FileContentReader {
-    List<String> read(String path) throws IOException;
+    Map<String, List<String>> read(List<ResolvedPath> resolved) throws IOException;
 }

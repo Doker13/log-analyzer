@@ -1,6 +1,7 @@
-package academy.logger.IO;
+package academy.logger.IO.reader;
 
 import org.jetbrains.annotations.NotNull;
+
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.DirectoryStream;
@@ -11,41 +12,35 @@ import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class PathResolver {
 
+    private static final Set<String> ALLOWED_INPUT_EXTENSIONS = Set.of(".txt", ".log");
+
     public List<ResolvedPath> resolve(@NotNull String input) throws IOException {
         if (isRemote(input)) {
+            validateExtension(input);
             return List.of(new ResolvedPath(input, ResolvedPath.Type.REMOTE));
         } else {
             return resolveLocal(input);
         }
     }
 
-    public ResolvedPath resolveForSave(@NotNull String input) throws IOException {
-
-        if (input.contains("*") || input.contains("?") || input.contains("[") || input.contains("]")) {
-            throw new IOException("Save path cannot be a glob pattern: " + input);
-        } else if (isRemote(input)) {
-            return new ResolvedPath(input, ResolvedPath.Type.REMOTE);
-        }
-
-        Path path = Paths.get(input);
-        if (Files.exists(path)) {
-            throw new IOException("File already exists: " + path);
-        } else {
-            return new ResolvedPath(path.toString(), ResolvedPath.Type.LOCAL);
-        }
-    }
-
     private List<ResolvedPath> resolveLocal(String input) throws IOException {
+        validateExtension(input);
+
         Path root = extractRoot(input);
         PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + input);
 
         List<ResolvedPath> results = findMatchingLocalFiles(root, matcher);
 
-        if (results.isEmpty() && Files.exists(Paths.get(input))) {
-            results.add(createLocal(input));
+        if (results.isEmpty()) {
+            Path exactPath = Paths.get(input);
+            if (Files.exists(exactPath)) {
+                validateExtension(exactPath.toString());
+                results.add(new ResolvedPath(exactPath.toString(), ResolvedPath.Type.LOCAL));
+            }
         }
 
         return results;
@@ -57,7 +52,8 @@ public class PathResolver {
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(root)) {
             for (Path p : stream) {
                 if (matcher.matches(p)) {
-                    results.add(createLocal(p.toString()));
+                    String pathStr = p.toString();
+                    results.add(new ResolvedPath(pathStr, ResolvedPath.Type.LOCAL));
                 }
             }
         } catch (IOException e) {
@@ -72,17 +68,22 @@ public class PathResolver {
         return parent == null ? Paths.get("") : parent;
     }
 
-    private ResolvedPath createLocal(String path) {
-        return new ResolvedPath(path, ResolvedPath.Type.LOCAL);
-    }
-
     private boolean isRemote(String input) {
         try {
             URI uri = URI.create(input);
             String scheme = uri.getScheme();
             return scheme != null && (scheme.equals("http") || scheme.equals("https"));
-        } catch (IllegalArgumentException _) {
+        } catch (IllegalArgumentException ignored) {
             return false;
+        }
+    }
+
+    private void validateExtension(String path) throws IOException {
+        String lower = path.toLowerCase();
+        boolean hasValidExtension = ALLOWED_INPUT_EXTENSIONS.stream().anyMatch(lower::endsWith);
+
+        if (!hasValidExtension) {
+            throw new IOException("Unsupported file format");
         }
     }
 }

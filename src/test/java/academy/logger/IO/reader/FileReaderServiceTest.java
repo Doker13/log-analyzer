@@ -4,90 +4,136 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.*;
 
 class FileReaderServiceTest {
 
     private final FileReaderService service = new FileReaderService();
 
-
     @Test
-    @DisplayName("read должен вернуть строки локального файла")
-    void read_shouldReturnLocalFileLines(@TempDir Path tempDir) throws IOException {
+    @DisplayName("read должен вернуть содержимое одного локального файла в виде Map с одним элементом")
+    void read_shouldReturnSingleLocalFileContent(@TempDir Path tempDir) throws IOException {
         // Arrange
-        Path file = tempDir.resolve("data.log");
-        Files.write(file, List.of("a", "b", "c"));
+        Path file = tempDir.resolve("app.log");
+        Files.write(file, List.of("line one", "line two", "line three"));
 
         // Act
-        List<String> result = service.read(file.toString());
+        Map<String, List<String>> result = service.read(file.toString());
 
         // Assert
-        assertThat(result).containsExactly("a", "b", "c");
+        assertThat(result)
+            .hasSize(1)
+            .containsKey("app.log");
+
+        assertThat(result.get("app.log"))
+            .containsExactly("line one", "line two", "line three");
     }
 
-
     @Test
-    @DisplayName("read должен выбросить исключение если локальный файл не найден")
-    void read_shouldThrow_whenLocalFileNotFound(@TempDir Path tempDir) {
+    @DisplayName("read должен вернуть содержимое нескольких локальных файлов по glob-паттерну")
+    void read_shouldReturnMultipleLocalFiles_whenGlobPattern(@TempDir Path tempDir) throws IOException {
         // Arrange
-        Path missing = tempDir.resolve("missing.log");
+        Path file1 = tempDir.resolve("access.log");
+        Path file2 = tempDir.resolve("error.log");
+        Files.write(file1, List.of("GET /", "POST /api"));
+        Files.write(file2, List.of("NullPointer", "Timeout"));
 
-        // Act & Assert
-        assertThatThrownBy(() -> service.read(missing.toString()))
-            .isInstanceOf(IOException.class)
-            .hasMessageContaining("not found");
+        String glob = tempDir.resolve("*.log").toString();
+
+        // Act
+        Map<String, List<String>> result = service.read(glob);
+
+        // Assert
+        assertThat(result)
+            .hasSize(2)
+            .containsKeys("access.log", "error.log");
+
+        assertThat(result.get("access.log"))
+            .containsExactly("GET /", "POST /api");
+
+        assertThat(result.get("error.log"))
+            .containsExactly("NullPointer", "Timeout");
     }
 
-
     @Test
-    @DisplayName("read должен выбросить исключение при неподдерживаемом расширении")
-    void read_shouldThrow_whenUnsupportedFormat(@TempDir Path tempDir) throws IOException {
-        // Arrange
-        Path file = tempDir.resolve("data.json");
-        Files.writeString(file, "{}");
-
-        // Act & Assert
-        assertThatThrownBy(() -> service.read(file.toString()))
-            .isInstanceOf(IOException.class)
-            .hasMessageContaining("Unsupported");
-    }
-
-
-    @Test
-    @DisplayName("read должен вернуть строки удалённого файла")
-    void read_shouldReturnRemoteFileLines() throws Exception {
+    @DisplayName("read должен вернуть содержимое удалённого файла")
+    void read_shouldReturnRemoteFileContent() throws Exception {
         // Arrange
         HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
-        server.createContext("/file.log", exchange -> {
-            String body = "x\ny\nz";
-            exchange.sendResponseHeaders(200, body.length());
+        server.createContext("/logs/app.log", exchange -> {
+            String body = "remote line 1\nremote line 2\n";
+            exchange.sendResponseHeaders(200, body.getBytes().length);
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(body.getBytes());
             }
+            exchange.close();
         });
         server.start();
 
-        String url = "http://localhost:" + server.getAddress().getPort() + "/file.log";
+        String url = "http://localhost:" + server.getAddress().getPort() + "/logs/app.log";
 
         // Act
-        List<String> result = service.read(url);
+        Map<String, List<String>> result = service.read(url);
         server.stop(0);
 
         // Assert
-        assertThat(result).containsExactly("x", "y", "z");
+        assertThat(result)
+            .hasSize(1)
+            .containsKey("app.log");
+
+        assertThat(result.get("app.log"))
+            .containsExactly("remote line 1", "remote line 2");
     }
 
+    @Test
+    @DisplayName("read должен выбросить FileNotFoundException, если локальный файл не существует")
+    void read_shouldThrowFileNotFound_whenLocalFileMissing(@TempDir Path tempDir) {
+        // Arrange
+        Path missing = tempDir.resolve("ghost.log");
+
+        // Act & Assert
+        assertThatThrownBy(() -> service.read(missing.toString()))
+            .isInstanceOf(FileNotFoundException.class)
+            .hasMessageContaining("No files was found");
+    }
 
     @Test
-    @DisplayName("read должен выбросить исключение если удалённый файл вернул 404")
-    void read_shouldThrow_whenRemote404() throws Exception {
+    @DisplayName("read должен выбросить FileNotFoundException, если glob ничего не нашёл")
+    void read_shouldThrowFileNotFound_whenGlobMatchesNothing(@TempDir Path tempDir) throws IOException {
+        // Arrange
+        String glob = tempDir.resolve("*.txt").toString();
+
+        // Act & Assert
+        assertThatThrownBy(() -> service.read(glob))
+            .isInstanceOf(FileNotFoundException.class)
+            .hasMessageContaining("No files was found");
+    }
+
+    @Test
+    @DisplayName("read должен выбросить IllegalArgumentException при неподдерживаемом расширении")
+    void read_shouldThrowIllegalArgument_whenUnsupportedExtension(@TempDir Path tempDir) throws IOException {
+        // Arrange
+        Path file = tempDir.resolve("data.json");
+        Files.createFile(file);
+
+        // Act & Assert
+        assertThatThrownBy(() -> service.read(file.toString()))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("read должен выбросить IOException при ошибке HTTP")
+    void read_shouldThrowIOException_whenRemoteReturns404() throws Exception {
         // Arrange
         HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
         server.createContext("/missing.log", exchange -> {
@@ -101,16 +147,29 @@ class FileReaderServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> service.read(url))
             .isInstanceOf(IOException.class)
-            .hasMessageContaining("404");
+            .hasMessageContaining("Error reading file");
+
         server.stop(0);
     }
 
+    @Test
+    @DisplayName("read должен выбросить IllegalArgumentException при пустом пути")
+    void read_shouldThrow_whenEmptyPath() {
+        // Act & Assert
+        assertThatThrownBy(() -> service.read(""))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("Error resolving path");
+    }
 
     @Test
-    @DisplayName("read должен выбросить исключение при пустом пути")
-    void read_shouldThrow_whenEmptyPath() {
-        // Arrange & Act & Assert
-        assertThatThrownBy(() -> service.read(""))
-            .isInstanceOf(IOException.class);
+    @DisplayName("read должен выбросить IllegalArgumentException при некорректном URL")
+    void read_shouldThrow_whenInvalidUrl() {
+        // Arrange
+        String invalidUrl = "http://";
+
+        // Act & Assert
+        assertThatThrownBy(() -> service.read(invalidUrl))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("Error resolving path");
     }
 }
