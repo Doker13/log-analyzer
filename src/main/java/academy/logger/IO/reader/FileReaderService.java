@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class FileReaderService {
 
-    private final PathResolver pathResolver = new PathResolver();;
+    private final PathResolver pathResolver = new PathResolver();
     private final FileContentReader localReader = new LocalFileReader();
     private final FileContentReader remoteReader = new RemoteFileReader();
 

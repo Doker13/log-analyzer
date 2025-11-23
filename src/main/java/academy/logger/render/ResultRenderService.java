@@ -11,7 +11,7 @@ public class ResultRenderService {
         this.resultMapper = resultMapper;
     }
 
-    public String toString (@NotNull AnalysisResult analysisResult) {
+    public String toString(@NotNull AnalysisResult analysisResult) {
         String resultString = null;
         try {
             resultString = resultMapper.toString(analysisResult);

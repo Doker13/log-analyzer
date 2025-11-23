@@ -12,7 +12,6 @@ public class JSONResultMapper implements ResultMapper {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        return objectMapper.writerWithDefaultPrettyPrinter()
-            .writeValueAsString(analysisResult);
+        return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(analysisResult);
     }
 }

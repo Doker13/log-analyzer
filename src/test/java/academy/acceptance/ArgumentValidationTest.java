@@ -1,5 +1,8 @@
 package academy.acceptance;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import academy.Application;
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.IO.writer.FileWriterService;
@@ -18,9 +21,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 public class ArgumentValidationTest {
 
@@ -75,13 +75,11 @@ public class ArgumentValidationTest {
         LocalDateTimeConverter converter = new LocalDateTimeConverter();
 
         // Act
-        Exception ex = assertThrows(
-            CommandLine.TypeConversionException.class,
-            () -> converter.convert(from)
-        );
+        Exception ex = assertThrows(CommandLine.TypeConversionException.class, () -> converter.convert(from));
 
         // Assert
-        assertTrue(ex.getMessage().contains("Unable to parse date") || ex.getMessage().contains("Date cannot be empty"));
+        assertTrue(ex.getMessage().contains("Unable to parse date")
+                || ex.getMessage().contains("Date cannot be empty"));
     }
 
     @ParameterizedTest
@@ -92,8 +90,8 @@ public class ArgumentValidationTest {
         String outputPath = "results." + format;
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class,
-            () -> fileWriterService.write("data", outputPath, FormatType.JSON));
+        assertThrows(
+                IllegalArgumentException.class, () -> fileWriterService.write("data", outputPath, FormatType.JSON));
     }
 
     @ParameterizedTest
@@ -101,8 +99,7 @@ public class ArgumentValidationTest {
     @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
     void test6(String output) {
         // Arrange & Act & Assert
-        assertThrows(IllegalArgumentException.class,
-            () -> fileWriterService.write("test.md", output, FormatType.JSON));
+        assertThrows(IllegalArgumentException.class, () -> fileWriterService.write("test.md", output, FormatType.JSON));
     }
 
     @Test
@@ -112,8 +109,8 @@ public class ArgumentValidationTest {
         String existingFile = "src/test/resources/existing_output.md";
 
         // Act & Assert
-        assertThrows(IOException.class,
-            () -> fileWriterService.write("new content", existingFile, FormatType.MARKDOWN));
+        assertThrows(
+                IOException.class, () -> fileWriterService.write("new content", existingFile, FormatType.MARKDOWN));
     }
 
     @ParameterizedTest
@@ -121,36 +118,32 @@ public class ArgumentValidationTest {
     @DisplayName("На вход не передан обязательный параметр \"{0}\"")
     void test8(String missingOption) {
         // Arrange
-        String[] args = switch (missingOption) {
-            case "--path", "-p" -> new String[]{"--output", "out.md", "--format", "markdown"};
-            case "--output", "-o" -> new String[]{"--path", "log.txt", "--format", "markdown"};
-            case "--format", "-fmt" -> new String[]{"--path", "log.txt", "--output", "out.md"};
-            default -> new String[0];
-        };
+        String[] args =
+                switch (missingOption) {
+                    case "--path", "-p" -> new String[] {"--output", "out.md", "--format", "markdown"};
+                    case "--output", "-o" -> new String[] {"--path", "log.txt", "--format", "markdown"};
+                    case "--format", "-fmt" -> new String[] {"--path", "log.txt", "--output", "out.md"};
+                    default -> new String[0];
+                };
 
         // Act
-        Exception ex = assertThrows(
-            CommandLine.MissingParameterException.class,
-            () -> cmd.parseArgs(args)
-        );
+        Exception ex = assertThrows(CommandLine.MissingParameterException.class, () -> cmd.parseArgs(args));
 
         // Assert
         assertTrue(ex.getMessage().contains("Missing required option"));
     }
-
 
     @ParameterizedTest
     @ValueSource(strings = {"--input", "--filter", "--verbose", "--unknown", "-x"})
     @DisplayName("На вход передан неподдерживаемый параметр \"{0}\"")
     void test9(String unknownOption) {
         // Arrange
-        String[] args = new String[]{unknownOption, "value", "--path", "log.txt", "--output", "out.md", "--format", "markdown"};
+        String[] args =
+                new String[] {unknownOption, "value", "--path", "log.txt", "--output", "out.md", "--format", "markdown"
+                };
 
         // Act
-        Exception ex = assertThrows(
-            CommandLine.UnmatchedArgumentException.class,
-            () -> cmd.parseArgs(args)
-        );
+        Exception ex = assertThrows(CommandLine.UnmatchedArgumentException.class, () -> cmd.parseArgs(args));
 
         // Assert
         assertTrue(ex.getMessage().contains("Unknown option"));
@@ -169,9 +162,8 @@ public class ArgumentValidationTest {
 
     private static Stream<Arguments> test6ArgumentsSource() {
         return Stream.of(
-            Arguments.of("markdown", "./results.txt"),
-            Arguments.of("json", "./results.md"),
-            Arguments.of("adoc", "./results.ad1")
-        );
+                Arguments.of("markdown", "./results.txt"),
+                Arguments.of("json", "./results.md"),
+                Arguments.of("adoc", "./results.ad1"));
     }
 }

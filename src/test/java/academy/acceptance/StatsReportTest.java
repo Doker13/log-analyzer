@@ -32,14 +32,12 @@ public class StatsReportTest {
         ResultMapper resultMapper = new JSONResultMapper();
         ResultRenderService resultRenderService = new ResultRenderService(resultMapper);
         // Arrange
-        String expectedJson = Files.readString(
-                Path.of("src/test/resources/ideal.json"))
-            .replaceAll("\\r\\n", "\n")
-            .trim();
+        String expectedJson = Files.readString(Path.of("src/test/resources/ideal.json"))
+                .replaceAll("\\r\\n", "\n")
+                .trim();
 
-        AnalysisResult analysisResult = OBJECT_MAPPER.readValue(
-            new File("src/test/resources/ideal.json"),
-            AnalysisResult.class);
+        AnalysisResult analysisResult =
+                OBJECT_MAPPER.readValue(new File("src/test/resources/ideal.json"), AnalysisResult.class);
 
         // Act
         String actualJson = resultRenderService.toString(analysisResult);
@@ -47,9 +45,9 @@ public class StatsReportTest {
         // Assert
         Assertions.assertNotNull(actualJson, "Результат не должен быть null");
         Assertions.assertEquals(
-            expectedJson,
-            actualJson.replaceAll("\\r\\n", "\n").trim(),
-            "JSON должен совпадать с ожидаемым файлом ideal.json");
+                expectedJson,
+                actualJson.replaceAll("\\r\\n", "\n").trim(),
+                "JSON должен совпадать с ожидаемым файлом ideal.json");
     }
 
     @Test
@@ -58,14 +56,12 @@ public class StatsReportTest {
         ResultMapper resultMapper = new MarkdownResultMapper();
         ResultRenderService resultRenderService = new ResultRenderService(resultMapper);
         // Arrange
-        String expectedMarkdown = Files.readString(
-                Path.of("src/test/resources/ideal.md"))
-            .replaceAll("\\r\\n", "\n")
-            .trim();
+        String expectedMarkdown = Files.readString(Path.of("src/test/resources/ideal.md"))
+                .replaceAll("\\r\\n", "\n")
+                .trim();
 
-        AnalysisResult analysisResult = OBJECT_MAPPER.readValue(
-            new File("src/test/resources/ideal.json"),
-            AnalysisResult.class);
+        AnalysisResult analysisResult =
+                OBJECT_MAPPER.readValue(new File("src/test/resources/ideal.json"), AnalysisResult.class);
 
         System.setProperty("format", FormatType.MARKDOWN.name());
 
@@ -75,9 +71,9 @@ public class StatsReportTest {
         // Assert
         Assertions.assertNotNull(actualMarkdown, "Markdown не должен быть null");
         Assertions.assertEquals(
-            expectedMarkdown,
-            actualMarkdown.replaceAll("\\r\\n", "\n").trim(),
-            "Markdown должен совпадать с файлом ideal.md");
+                expectedMarkdown,
+                actualMarkdown.replaceAll("\\r\\n", "\n").trim(),
+                "Markdown должен совпадать с файлом ideal.md");
     }
 
     @Test
@@ -86,14 +82,12 @@ public class StatsReportTest {
         ResultMapper resultMapper = new AsciiDocResultMapper();
         ResultRenderService resultRenderService = new ResultRenderService(resultMapper);
         // Arrange
-        String expectedAdoc = Files.readString(
-                Path.of("src/test/resources/ideal.ad"))
-            .replaceAll("\\r\\n", "\n")
-            .trim();
+        String expectedAdoc = Files.readString(Path.of("src/test/resources/ideal.ad"))
+                .replaceAll("\\r\\n", "\n")
+                .trim();
 
-        AnalysisResult analysisResult = OBJECT_MAPPER.readValue(
-            new File("src/test/resources/ideal.json"),
-            AnalysisResult.class);
+        AnalysisResult analysisResult =
+                OBJECT_MAPPER.readValue(new File("src/test/resources/ideal.json"), AnalysisResult.class);
 
         System.setProperty("format", FormatType.ASCII_DOC.name());
 
@@ -103,8 +97,6 @@ public class StatsReportTest {
         // Assert
         Assertions.assertNotNull(actualAdoc, "Asciidoc не должен быть null");
         Assertions.assertEquals(
-            expectedAdoc,
-            actualAdoc.replaceAll("\\r\\n", "\n").trim(),
-            "ADOC должен совпадать с файлом ideal.ad");
+                expectedAdoc, actualAdoc.replaceAll("\\r\\n", "\n").trim(), "ADOC должен совпадать с файлом ideal.ad");
     }
 }

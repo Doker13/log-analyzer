@@ -1,0 +1,7 @@
+93.180.5.10 - - [15/Oct/2024:14:22:11 +0300] "GET /good1 HTTP/1.1" 200 1111 "-" "Mozilla/5.0"
+malformed
+192.168.1.100 - - [15/Oct/2024:14:25:33 +0300] "POST /api HTTP/1.1" 500 222 "-" "curl"
+
+87.250.233.11 - - [15/Oct/2024:14:30:45 +0300] "GET /good2 HTTP/1.1" 200 3333 "-" "Chrome"
+malformed "GET /broken
+10.0.0.7 - - [15/Oct/2024:14:35:59 +0300] "DELETE /resource HTTP/1.1" 204 0 "-" "AdminTool/2.0"

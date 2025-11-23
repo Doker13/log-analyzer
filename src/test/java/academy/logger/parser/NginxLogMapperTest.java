@@ -1,9 +1,10 @@
 package academy.logger.parser;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.regex.Matcher;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.assertThat;
 
 class NginxLogMapperTest {
 
@@ -14,9 +15,8 @@ class NginxLogMapperTest {
     @DisplayName("toEntry должен корректно преобразовать Matcher в AccessLogEntry")
     void toEntry_shouldMapCorrectly() {
         // Arrange
-        String raw = "93.180.71.3 - user1 [17/May/2015:08:05:32 +0000] " +
-            "\"POST /api/v1/test HTTP/2\" 200 123 " +
-            "\"http://example.com\" \"CustomAgent\"";
+        String raw = "93.180.71.3 - user1 [17/May/2015:08:05:32 +0000] " + "\"POST /api/v1/test HTTP/2\" 200 123 "
+                + "\"http://example.com\" \"CustomAgent\"";
 
         Matcher matcher = parser.parseLine(raw).orElseThrow();
 

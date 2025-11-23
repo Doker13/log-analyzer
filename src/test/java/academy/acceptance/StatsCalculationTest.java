@@ -1,5 +1,7 @@
 package academy.acceptance;
 
+import static org.junit.jupiter.api.Assertions.fail;
+
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.IO.writer.FileWriterService;
 import academy.logger.IO.writer.FormatType;
@@ -20,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class StatsCalculationTest {
 
@@ -44,7 +45,8 @@ class StatsCalculationTest {
             // Act
             Map<String, List<String>> input = fileReaderService.read("src/test/resources/logs.txt");
             List<AccessLogEntry> entries = logParserService.parse(input, null, null);
-            AnalysisResult result = logAnalysisService.analyze(entries, input.keySet().stream().toList());
+            AnalysisResult result =
+                    logAnalysisService.analyze(entries, input.keySet().stream().toList());
             String resultStr = resultRenderService.toString(result);
             fileWriterService.write(resultStr, ACTUAL_JSON.toString(), FormatType.JSON);
 
@@ -64,12 +66,9 @@ class StatsCalculationTest {
 
         if (!expectedTree.equals(actualTree)) {
             String message = String.format(
-                "JSON files differ!\nExpected: %s\nActual:   %s\n\n" +
-                    "Expected content:\n%s\n\nActual content:\n%s",
-                expected, actual,
-                Files.readString(expected),
-                Files.readString(actual)
-            );
+                    "JSON files differ!\nExpected: %s\nActual:   %s\n\n"
+                            + "Expected content:\n%s\n\nActual content:\n%s",
+                    expected, actual, Files.readString(expected), Files.readString(actual));
             fail(message);
         }
     }

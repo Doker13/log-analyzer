@@ -10,11 +10,6 @@ public class LocalFileWriter implements FileWriter {
     public void write(String text, String path) throws IOException {
         Path filePath = Path.of(path);
 
-        Files.writeString(
-            filePath,
-            text,
-            StandardOpenOption.CREATE_NEW,
-            StandardOpenOption.WRITE
-        );
+        Files.writeString(filePath, text, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
     }
 }

@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import org.jetbrains.annotations.NotNull;
@@ -17,7 +16,8 @@ public class LogParserService {
     private final LogParser parser = new NginxLogParser();
     private final LogMapper mapper = new NginxLogMapper();
 
-    public List<AccessLogEntry> parse(@NotNull Map<String, List<String>> fileLines, LocalDateTime from, LocalDateTime to) {
+    public List<AccessLogEntry> parse(
+            @NotNull Map<String, List<String>> fileLines, LocalDateTime from, LocalDateTime to) {
         List<AccessLogEntry> entries = new ArrayList<>();
 
         for (Map.Entry<String, List<String>> entry : fileLines.entrySet()) {
@@ -28,33 +28,33 @@ public class LogParserService {
             for (String line : lines) {
                 if (line == null || line.isBlank()) {
                     log.warn("Empty log line in file {} at line {}", fileName, lineIndex);
-                    // System.out.println("Empty log line in file " + fileName + " at line " + lineIndex);
                     lineIndex++;
                     continue;
                 }
 
                 Optional<Matcher> parsed = parser.parseLine(line);
-                if (parsed.isEmpty()) {
-                    log.warn("Malformed log line in file {} at line {}: {}", fileName, lineIndex, line.trim());
-                    // System.out.println("Malformed log line in file " + fileName + " at line " + lineIndex + ": " + line);
-                    lineIndex++;
-                    continue;
-                }
 
-                AccessLogEntry logEntry = null;
-                try {
-                    logEntry = mapper.toEntry(parsed.get());
-                } catch (Exception ex) {
-                    log.warn("Failed to map log in file {} at line {}: {} - error: {}",
-                        fileName, lineIndex, line.trim(), ex.getMessage());
-                    // System.out.println("Failed to map log in file " + fileName + " at line " + lineIndex + ": " + line + " - error: " + ex.getMessage());
-                    continue;
-                }
+                int finalLineIndex = lineIndex;
+                parsed.ifPresentOrElse(
+                        matcher -> {
+                            try {
+                                AccessLogEntry logEntry = mapper.toEntry(matcher);
+                                LocalDateTime logTime = logEntry.timeLocal().toLocalDateTime();
+                                if (isWithinTimeRange(logTime, from, to)) {
+                                    entries.add(logEntry);
+                                }
+                            } catch (Exception ex) {
+                                log.warn(
+                                        "Failed to map log in file {} at line {}: {} - error: {}",
+                                        fileName,
+                                        finalLineIndex,
+                                        line.trim(),
+                                        ex.getMessage());
+                            }
+                        },
+                        () -> log.warn(
+                                "Malformed log line in file {} at line {}: {}", fileName, finalLineIndex, line.trim()));
 
-                LocalDateTime logTime = Objects.requireNonNull(logEntry).timeLocal().toLocalDateTime();
-                if (isWithinTimeRange(logTime, from, to)) {
-                    entries.add(logEntry);
-                }
                 lineIndex++;
             }
         }

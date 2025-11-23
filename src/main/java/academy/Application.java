@@ -28,11 +28,10 @@ import java.util.stream.Collectors;
 import picocli.CommandLine;
 
 @CommandLine.Command(
-    name = "nginx-logs-analyzer",
-    version = "1.0",
-    mixinStandardHelpOptions = true,
-    description = "Nginx logs analyzer CLI application.")
-
+        name = "nginx-logs-analyzer",
+        version = "1.0",
+        mixinStandardHelpOptions = true,
+        description = "Nginx logs analyzer CLI application.")
 public class Application implements Runnable {
 
     private static final String UNDEFINED_PARAMETER = "undefined";
@@ -54,33 +53,33 @@ public class Application implements Runnable {
     }
 
     @CommandLine.Option(
-        names = {"-p", "--path"},
-        required = true,
-        description = "Path to file (Remote or local)")
+            names = {"-p", "--path"},
+            required = true,
+            description = "Path to file (Remote or local)")
     private String inputPath;
 
     @CommandLine.Option(
-        names = {"-o", "--output"},
-        required = true,
-        description = "Path output to file")
+            names = {"-o", "--output"},
+            required = true,
+            description = "Path output to file")
     private String outputPath;
 
     @CommandLine.Option(
-        names = {"-fmt", "--format"},
-        required = true,
-        description = "Output file format")
+            names = {"-fmt", "--format"},
+            required = true,
+            description = "Output file format")
     private FormatType format;
 
     @CommandLine.Option(
-        names = {"-f", "--from"},
-        description = "From date",
-        converter = LocalDateTimeConverter.class)
+            names = {"-f", "--from"},
+            description = "From date",
+            converter = LocalDateTimeConverter.class)
     private LocalDateTime from;
 
     @CommandLine.Option(
-        names = {"-t", "--to"},
-        description = "To date",
-        converter = LocalDateTimeConverter.class)
+            names = {"-t", "--to"},
+            description = "To date",
+            converter = LocalDateTimeConverter.class)
     private LocalDateTime to;
 
     @Override
@@ -97,7 +96,8 @@ public class Application implements Runnable {
             TimeValidator.isValidTime(from, to);
             Map<String, List<String>> input = fileReader.read(inputPath);
             List<AccessLogEntry> logEntries = logParser.parse(input, from, to);
-            AnalysisResult analysisResult = logAnalysis.analyze(logEntries, input.keySet().stream().toList());
+            AnalysisResult analysisResult =
+                    logAnalysis.analyze(logEntries, input.keySet().stream().toList());
             String resultStr = resultRender.toString(analysisResult);
             fileWriter.write(resultStr, outputPath, format);
         } catch (IllegalArgumentException | FileNotFoundException e) {

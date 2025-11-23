@@ -26,66 +26,63 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
 
         int total = entries.size();
 
-        List<Long> sizes = entries.stream()
-            .map(AccessLogEntry::bodyBytesSent)
-            .collect(Collectors.toList());
+        List<Long> sizes = entries.stream().map(AccessLogEntry::bodyBytesSent).collect(Collectors.toList());
 
         long max = sizes.stream().mapToLong(Long::longValue).max().orElse(0L);
         BigDecimal average = computeAverage(sizes);
         BigDecimal p95 = computePercentile(sizes);
 
         Map<String, Long> resourceCounts = entries.stream()
-            .map(AccessLogEntry::resource)
-            .filter(Objects::nonNull)
-            .collect(Collectors.groupingBy(r -> r, Collectors.counting()));
+                .map(AccessLogEntry::resource)
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(r -> r, Collectors.counting()));
 
         List<ResourceStat> topResources = resourceCounts.entrySet().stream()
-            .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder())
-                .thenComparing(Map.Entry.comparingByKey()))
-            .limit(MAX_SIZE_RESOURCES)
-            .map(e -> new ResourceStat(e.getKey(), e.getValue().intValue()))
-            .collect(Collectors.toList());
+                .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(MAX_SIZE_RESOURCES)
+                .map(e -> new ResourceStat(e.getKey(), e.getValue().intValue()))
+                .collect(Collectors.toList());
 
         Map<Integer, Long> codeCounts = entries.stream()
-            .map(AccessLogEntry::status)
-            .collect(Collectors.groupingBy(s -> s, Collectors.counting()));
+                .map(AccessLogEntry::status)
+                .collect(Collectors.groupingBy(s -> s, Collectors.counting()));
 
         List<ResponseCodeStat> responseCodes = codeCounts.entrySet().stream()
-            .sorted(Map.Entry.<Integer, Long>comparingByValue(Comparator.reverseOrder())
-                .thenComparing(Map.Entry.comparingByKey()))
-            .map(e -> new ResponseCodeStat(e.getKey(), e.getValue().intValue()))
-            .collect(Collectors.toList());
+                .sorted(Map.Entry.<Integer, Long>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .map(e -> new ResponseCodeStat(e.getKey(), e.getValue().intValue()))
+                .collect(Collectors.toList());
 
-        Map<java.time.LocalDate, Long> perDateCounts = entries.stream()
-            .map(AccessLogEntry::timeLocal)
-            .filter(Objects::nonNull)
-            .map(OffsetDateTime::toLocalDate)
-            .collect(Collectors.groupingBy(d -> d, Collectors.counting()));
+        Map<LocalDate, Long> perDateCounts = entries.stream()
+                .map(AccessLogEntry::timeLocal)
+                .filter(Objects::nonNull)
+                .map(OffsetDateTime::toLocalDate)
+                .collect(Collectors.groupingBy(d -> d, Collectors.counting()));
 
         List<RequestPerDate> requestsPerDate = perDateCounts.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
-            .map(e -> {
-                LocalDate date = e.getKey().atStartOfDay().toLocalDate();
-                int count = e.getValue().intValue();
-                BigDecimal percentage = total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(THRESHOLD * count / total);
-                percentage = percentage.setScale(SCALE, RoundingMode.HALF_UP);
-                DayOfWeek weekday = date.getDayOfWeek();
-                return new RequestPerDate(date, weekday, count, percentage);
-            })
-            .collect(Collectors.toList());
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> {
+                    LocalDate date = e.getKey().atStartOfDay().toLocalDate();
+                    int count = e.getValue().intValue();
+                    BigDecimal percentage =
+                            total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(THRESHOLD * count / total);
+                    percentage = percentage.setScale(SCALE, RoundingMode.HALF_UP);
+                    DayOfWeek weekday = date.getDayOfWeek();
+                    return new RequestPerDate(date, weekday, count, percentage);
+                })
+                .collect(Collectors.toList());
 
-        Set<String> protocols = entries.stream()
-            .map(AccessLogEntry::protocol)
-            .collect(Collectors.toSet());
-        List<String> uniqueProtocols = protocols.stream()
-            .sorted()
-            .collect(Collectors.toList());
+        Set<String> protocols = entries.stream().map(AccessLogEntry::protocol).collect(Collectors.toSet());
+        List<String> uniqueProtocols = protocols.stream().sorted().collect(Collectors.toList());
 
-        ResponseSize responseSize = new ResponseSize(average.setScale(SCALE, RoundingMode.HALF_UP),
-            BigDecimal.valueOf(max).setScale(SCALE, RoundingMode.HALF_UP),
-            p95.setScale(SCALE, RoundingMode.HALF_UP));
+        ResponseSize responseSize = new ResponseSize(
+                average.setScale(SCALE, RoundingMode.HALF_UP),
+                BigDecimal.valueOf(max).setScale(SCALE, RoundingMode.HALF_UP),
+                p95.setScale(SCALE, RoundingMode.HALF_UP));
 
-        return new AnalysisResult(fileNames, total, responseSize, topResources, responseCodes, requestsPerDate, uniqueProtocols);
+        return new AnalysisResult(
+                fileNames, total, responseSize, topResources, responseCodes, requestsPerDate, uniqueProtocols);
     }
 
     private static BigDecimal computeAverage(List<Long> values) {

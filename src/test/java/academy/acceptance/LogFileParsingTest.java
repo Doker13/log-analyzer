@@ -1,5 +1,12 @@
 package academy.acceptance;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
+
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.parser.AccessLogEntry;
 import academy.logger.parser.LogParserService;
@@ -9,12 +16,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
 
 public class LogFileParsingTest {
 
@@ -45,11 +46,10 @@ public class LogFileParsingTest {
         String remotePath = "http://example.com/access.log";
         FileReaderService readerService = spy(new FileReaderService());
         Map<String, List<String>> mockContent = Map.of(
-            remotePath, List.of(
-                "93.180.5.10 - - [15/Oct/2024:10:12:34 +0300] \"GET /index.html HTTP/1.1\" 200 1234 \"-\" \"Mozilla/5.0\"",
-                "192.168.1.1 - - [15/Oct/2024:10:15:22 +0300] \"POST /api HTTP/1.1\" 404 567 \"http://example.com\" \"curl/7.68\""
-            )
-        );
+                remotePath,
+                List.of(
+                        "93.180.5.10 - - [15/Oct/2024:10:12:34 +0300] \"GET /index.html HTTP/1.1\" 200 1234 \"-\" \"Mozilla/5.0\"",
+                        "192.168.1.1 - - [15/Oct/2024:10:15:22 +0300] \"POST /api HTTP/1.1\" 404 567 \"http://example.com\" \"curl/7.68\""));
         doReturn(mockContent).when(readerService).read(remotePath);
 
         // Act
@@ -65,7 +65,7 @@ public class LogFileParsingTest {
 
     @Test
     @DisplayName("На вход передан валидный локальный log-файл, "
-        + "часть строк в котором нужно отфильтровать по --from и --to")
+            + "часть строк в котором нужно отфильтровать по --from и --to")
     void localFileProcessingAndFilteringTest() throws IOException {
         // Arrange
         String localPath = "src/test/resources/valid-with-range.log";
@@ -80,11 +80,10 @@ public class LogFileParsingTest {
 
         // Assert
         assertTrue(allEntries.size() > filteredEntries.size());
-        assertTrue(filteredEntries.stream()
-            .allMatch(e -> {
-                LocalDateTime t = e.timeLocal().toLocalDateTime();
-                return !t.isBefore(from) && !t.isAfter(to);
-            }));
+        assertTrue(filteredEntries.stream().allMatch(e -> {
+            LocalDateTime t = e.timeLocal().toLocalDateTime();
+            return !t.isBefore(from) && !t.isAfter(to);
+        }));
         assertFalse(filteredEntries.isEmpty());
     }
 
@@ -101,9 +100,13 @@ public class LogFileParsingTest {
         // Assert
         assertFalse(fileContent.isEmpty());
         assertFalse(entries.isEmpty(), "Хотя бы несколько строк должны распознаться");
-        assertTrue(entries.size() < fileContent.values().stream().flatMap(List::stream)
-                .filter(line -> line != null && !line.isBlank()).count(),
-            "Не все строки распознаны — часть битых строк должна быть пропущена");
+        assertTrue(
+                entries.size()
+                        < fileContent.values().stream()
+                                .flatMap(List::stream)
+                                .filter(line -> line != null && !line.isBlank())
+                                .count(),
+                "Не все строки распознаны — часть битых строк должна быть пропущена");
         entries.forEach(entry -> assertNotNull(entry.timeLocal()));
     }
 }

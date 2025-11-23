@@ -7,7 +7,6 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -35,7 +34,7 @@ public class PathResolver {
         List<ResolvedPath> results = findMatchingLocalFiles(root, matcher);
 
         if (results.isEmpty()) {
-            Path exactPath = Paths.get(input);
+            Path exactPath = Path.of(input);
             if (Files.exists(exactPath)) {
                 validateExtension(exactPath.toString());
                 results.add(new ResolvedPath(exactPath.toString(), ResolvedPath.Type.LOCAL));
@@ -63,8 +62,8 @@ public class PathResolver {
     }
 
     private Path extractRoot(String input) {
-        Path parent = Paths.get(input).getParent();
-        return parent == null ? Paths.get("") : parent;
+        Path parent = Path.of(input).getParent();
+        return parent == null ? Path.of("") : parent;
     }
 
     private boolean isRemote(String input) {

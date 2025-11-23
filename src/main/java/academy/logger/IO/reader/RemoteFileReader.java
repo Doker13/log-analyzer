@@ -2,35 +2,34 @@ package academy.logger.IO.reader;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.StringReader;
+import java.io.Reader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class RemoteFileReader implements FileContentReader {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(3);
 
-    private final HttpClient client = HttpClient.newBuilder()
-        .connectTimeout(TIMEOUT)
-        .build();
+    private final HttpClient client =
+            HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
 
-    @Override
     public Map<String, List<String>> read(List<ResolvedPath> resolved) throws IOException {
         String path = resolved.getFirst().path();
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(path))
-            .timeout(TIMEOUT)
-            .GET()
-            .build();
+                .uri(URI.create(path))
+                .timeout(TIMEOUT)
+                .GET()
+                .build();
 
         HttpResponse<String> response;
         try {
@@ -52,14 +51,16 @@ public class RemoteFileReader implements FileContentReader {
         }
 
         List<String> lines = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new StringReader(response.body()))) {
+        try (BufferedReader br = new BufferedReader(Reader.of(response.body()))) {
             String line;
             while ((line = br.readLine()) != null) {
                 lines.add(line);
             }
         }
 
-        String fileName = Paths.get(URI.create(path).getPath()).getFileName().toString();
+        Path uriPath = Path.of(URI.create(path).getPath());
+        String fileName = Objects.requireNonNullElse(uriPath.getFileName(), Path.of("remote_file"))
+                .toString();
 
         Map<String, List<String>> result = new HashMap<>();
         result.put(fileName, lines);
