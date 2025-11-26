@@ -3,7 +3,6 @@ package academy.logger.parser;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Matcher;
 import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -28,41 +27,33 @@ public class LogParserService {
             };
 
             return lines.<AccessLogEntry>mapMulti((line, downstream) -> {
-                        if (line == null || line.isBlank()) {
-                            lineNumber.value++;
-                            return;
-                        }
-
-                        Matcher matcher = parser.parseLine(line)
-                                .orElseThrow(() -> new IllegalArgumentException("Failed to parse log line"));
-
-                        if (matcher == null) {
-                            log.warn(
-                                    "Malformed log line in file {} at line {}: {}",
-                                    fileName,
-                                    lineNumber.value,
-                                    line.trim());
-                            lineNumber.value++;
-                            return;
-                        }
-
-                        try {
-                            AccessLogEntry logEntry = mapper.toEntry(matcher);
-                            LocalDateTime logTime = logEntry.timeLocal().toLocalDateTime();
-
-                            if (isWithinTimeRange(logTime, from, to)) {
-                                downstream.accept(logEntry);
-                            }
-                        } catch (Exception ex) {
-                            log.warn(
-                                    "Failed to map log in file {} at line {}: {} - error: {}",
-                                    fileName,
-                                    lineNumber.value,
-                                    line.trim(),
-                                    ex.toString());
-                        }
-
                         lineNumber.value++;
+
+                        parser.parseLine(line)
+                                .ifPresentOrElse(
+                                        matcher -> {
+                                            try {
+                                                AccessLogEntry logEntry = mapper.toEntry(matcher);
+                                                LocalDateTime logTime =
+                                                        logEntry.timeLocal().toLocalDateTime();
+
+                                                if (isWithinTimeRange(logTime, from, to)) {
+                                                    downstream.accept(logEntry);
+                                                }
+                                            } catch (Exception ex) {
+                                                log.warn(
+                                                        "Failed to map log in file {} at line {}: {} - error: {}",
+                                                        fileName,
+                                                        lineNumber.value - 1,
+                                                        line.trim(),
+                                                        ex.toString());
+                                            }
+                                        },
+                                        () -> log.warn(
+                                                "Malformed log line in file {} at line {}: {}",
+                                                fileName,
+                                                lineNumber.value - 1,
+                                                line.trim()));
                     })
                     .onClose(lines::close);
         });
