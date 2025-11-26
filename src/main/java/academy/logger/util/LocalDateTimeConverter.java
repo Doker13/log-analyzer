@@ -13,9 +13,6 @@ public class LocalDateTimeConverter implements CommandLine.ITypeConverter<LocalD
     private static final DateTimeFormatter[] FORMATTERS = {
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"),
-        DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm:ss"),
-        DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm"),
-        DateTimeFormatter.ofPattern("yyyy.MM.dd"),
         DateTimeFormatter.ofPattern("yyyy-MM-dd"),
         DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"),
         DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"),
@@ -23,7 +20,6 @@ public class LocalDateTimeConverter implements CommandLine.ITypeConverter<LocalD
         new DateTimeFormatterBuilder()
                 .appendPattern("yyyy")
                 .appendOptional(DateTimeFormatter.ofPattern("-MM-dd"))
-                .appendOptional(DateTimeFormatter.ofPattern(".MM.dd"))
                 .appendOptional(DateTimeFormatter.ofPattern("/MM/dd"))
                 .optionalStart()
                 .appendLiteral(' ')
