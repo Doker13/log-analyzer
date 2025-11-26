@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -43,8 +44,8 @@ class StatsCalculationTest {
 
         try {
             // Act
-            Map<String, List<String>> input = fileReaderService.read("src/test/resources/logs.txt");
-            List<AccessLogEntry> entries = logParserService.parse(input, null, null);
+            Map<String, Stream<String>> input = fileReaderService.read(List.of("src/test/resources/logs.txt"));
+            Stream<AccessLogEntry> entries = logParserService.parse(input, null, null);
             AnalysisResult result =
                     logAnalysisService.analyze(entries, input.keySet().stream().toList());
             String resultStr = resultRenderService.toString(result);

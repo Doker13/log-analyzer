@@ -3,41 +3,24 @@ package academy.logger.IO.reader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 public class LocalFileReader implements FileContentReader {
 
-    public Map<String, List<String>> read(List<ResolvedPath> resolved) throws IOException {
-        Objects.requireNonNull(resolved, "resolved list must not be null");
+    public Stream<String> read(String path) throws IOException {
+        Objects.requireNonNull(path, "path must not be null");
 
-        Map<String, List<String>> result = new HashMap<>();
+        Path filePath = Path.of(path);
 
-        for (ResolvedPath rp : resolved) {
-            Objects.requireNonNull(rp, "ResolvedPath element must not be null");
-
-            String pathString = rp.path();
-            if (pathString == null) {
-                throw new IOException("ResolvedPath.path() returned null");
-            }
-
-            Path filePath = Path.of(pathString);
-            Path fileNamePath = filePath.getFileName();
-            if (fileNamePath == null) {
-                throw new IOException("Unable to resolve file name for path: " + pathString);
-            }
-
-            if (!Files.exists(filePath)) {
-                throw new IOException("Local file not found: " + filePath);
-            }
-
-            List<String> lines = Files.readAllLines(filePath);
-            String fileName = fileNamePath.toString();
-            result.put(fileName, lines);
+        if (!Files.exists(filePath)) {
+            throw new IOException("File not found: " + filePath.toAbsolutePath());
         }
 
-        return result;
+        if (!Files.isRegularFile(filePath)) {
+            throw new IOException("Not a regular file: " + filePath.toAbsolutePath());
+        }
+
+        return Files.lines(filePath);
     }
 }

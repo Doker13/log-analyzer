@@ -10,6 +10,10 @@ public class LocalFileWriter implements FileWriter {
     public void write(String text, String path) throws IOException {
         Path filePath = Path.of(path);
 
+        if (Files.exists(filePath)) {
+            throw new IllegalArgumentException("File already exists");
+        }
+
         Files.writeString(filePath, text, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
     }
 }

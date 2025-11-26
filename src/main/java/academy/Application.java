@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import picocli.CommandLine;
 
 @CommandLine.Command(
@@ -55,8 +56,9 @@ public class Application implements Runnable {
     @CommandLine.Option(
             names = {"-p", "--path"},
             required = true,
-            description = "Path to file (Remote or local)")
-    private String inputPath;
+            description = "Path to file (Remote or local)",
+            split = ",")
+    private List<String> inputPath;
 
     @CommandLine.Option(
             names = {"-o", "--output"},
@@ -94,12 +96,13 @@ public class Application implements Runnable {
 
         try {
             TimeValidator.isValidTime(from, to);
-            Map<String, List<String>> input = fileReader.read(inputPath);
-            List<AccessLogEntry> logEntries = logParser.parse(input, from, to);
-            AnalysisResult analysisResult =
-                    logAnalysis.analyze(logEntries, input.keySet().stream().toList());
-            String resultStr = resultRender.toString(analysisResult);
-            fileWriter.write(resultStr, outputPath, format);
+            Map<String, Stream<String>> input = fileReader.read(inputPath);
+            try (Stream<AccessLogEntry> logEntries = logParser.parse(input, from, to)) {
+                AnalysisResult analysisResult =
+                        logAnalysis.analyze(logEntries, input.keySet().stream().toList());
+                String resultStr = resultRender.toString(analysisResult);
+                fileWriter.write(resultStr, outputPath, format);
+            }
         } catch (IllegalArgumentException | FileNotFoundException e) {
             System.err.println("Invalid data: " + e.getMessage());
             System.exit(2);

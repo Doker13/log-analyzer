@@ -12,6 +12,8 @@ public class FileWriterService {
 
         try {
             fileWriter.write(str, path);
+        } catch (IllegalStateException e) {
+            throw new IllegalArgumentException("Error saving to file: " + e.getMessage());
         } catch (Exception e) {
             throw new IOException("Error saving to file: " + e.getMessage());
         }

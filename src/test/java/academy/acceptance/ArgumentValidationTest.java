@@ -12,6 +12,7 @@ import academy.logger.util.TimeValidator;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ public class ArgumentValidationTest {
         String path = "src/test/resources/non_existent_log.txt";
 
         // Act & Assert
-        assertThrows(FileNotFoundException.class, () -> fileReaderService.read(path));
+        assertThrows(FileNotFoundException.class, () -> fileReaderService.read(List.of(path)));
     }
 
     @Test
@@ -52,7 +53,7 @@ public class ArgumentValidationTest {
         String path = "https://example.com/non-existent-log.txt";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> fileReaderService.read(path));
+        assertThrows(IllegalArgumentException.class, () -> fileReaderService.read(List.of(path)));
     }
 
     @ParameterizedTest
@@ -63,7 +64,7 @@ public class ArgumentValidationTest {
         String path = "src/test/resources/sample" + extension;
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> fileReaderService.read(path));
+        assertThrows(IllegalArgumentException.class, () -> fileReaderService.read(List.of(path)));
     }
 
     @ParameterizedTest
