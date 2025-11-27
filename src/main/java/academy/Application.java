@@ -89,10 +89,10 @@ public class Application implements Runnable {
                 fileWriter.write(resultStr, outputPath, format);
             }
         } catch (UserInputException e) {
-            log.error("Invalid data: {}{}", e.getMessage(), System.lineSeparator());
+            log.error("Invalid data", e);
             System.exit(2);
         } catch (InternalErrorException e) {
-            log.error("Unexpected error: {}{}", e.getMessage(), System.lineSeparator());
+            log.error("Unexpected error", e);
             System.exit(1);
         }
         System.exit(0);

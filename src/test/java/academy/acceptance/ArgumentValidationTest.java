@@ -99,10 +99,10 @@ public class ArgumentValidationTest {
     @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
     void test6(String formatArg, String outputArg) {
         // Arrange & Act & Assert
-        assertThrows(UserInputException.class,
-            () -> fileWriterService.write(new File(outputArg).getName(),
-                outputArg,
-                FormatType.valueOf(formatArg.toUpperCase())));
+        assertThrows(
+                UserInputException.class,
+                () -> fileWriterService.write(
+                        new File(outputArg).getName(), outputArg, FormatType.valueOf(formatArg.toUpperCase())));
     }
 
     @Test
