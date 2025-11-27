@@ -161,7 +161,7 @@ public class ArgumentValidationTest {
         LocalDateTime to = LocalDateTime.of(2025, 1, 5, 12, 0);
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> TimeValidator.isValidTime(from, to));
+        assertThrows(UserInputException.class, () -> TimeValidator.isValidTime(from, to));
     }
 
     private static Stream<Arguments> test6ArgumentsSource() {
