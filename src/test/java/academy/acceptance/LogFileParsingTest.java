@@ -25,7 +25,7 @@ public class LogFileParsingTest {
 
     @Test
     @DisplayName("На вход передан валидный локальный log-файл")
-    void localFileProcessingTest() throws IOException {
+    void localFileProcessingTest() {
 
         String localPath = "src/test/resources/valid-local.log";
 
@@ -43,7 +43,7 @@ public class LogFileParsingTest {
 
     @Test
     @DisplayName("На вход передан валидный удаленный log-файл")
-    void remoteFileProcessingTest() throws IOException {
+    void remoteFileProcessingTest() {
         String remotePath = "http://example.com/access.log";
         FileReaderService spied = spy(readerService);
 
@@ -68,7 +68,7 @@ public class LogFileParsingTest {
     @Test
     @DisplayName(
             "На вход передан валидный локальный log-файл, часть строк в котором нужно отфильтровать по --from и --to")
-    void localFileProcessingAndFilteringTest() throws IOException {
+    void localFileProcessingAndFilteringTest() {
         String localPath = "src/test/resources/valid-with-range.log";
 
         LocalDateTime from = LocalDateTime.of(2024, 10, 15, 11, 0, 0);
@@ -97,7 +97,7 @@ public class LogFileParsingTest {
 
     @Test
     @DisplayName("На вход передан локальный log-файл, часть строк в котором не подходит под формат")
-    void damagedLocalFileProcessingTest() throws IOException {
+    void damagedLocalFileProcessingTest() {
         String localPath = "src/test/resources/damaged.log";
 
         Map<String, Stream<String>> fileContentForCount = readerService.read(List.of(localPath));

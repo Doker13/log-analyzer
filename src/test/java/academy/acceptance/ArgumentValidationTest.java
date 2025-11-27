@@ -10,6 +10,7 @@ import academy.logger.io.writer.FileWriterService;
 import academy.logger.io.writer.FormatType;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
+import java.io.File;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
@@ -96,9 +97,12 @@ public class ArgumentValidationTest {
     @ParameterizedTest
     @MethodSource("test6ArgumentsSource")
     @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
-    void test6(String output) {
+    void test6(String formatArg, String outputArg) {
         // Arrange & Act & Assert
-        assertThrows(UserInputException.class, () -> fileWriterService.write("test.md", output, FormatType.JSON));
+        assertThrows(UserInputException.class,
+            () -> fileWriterService.write(new File(outputArg).getName(),
+                outputArg,
+                FormatType.valueOf(formatArg.toUpperCase())));
     }
 
     @Test
@@ -164,6 +168,6 @@ public class ArgumentValidationTest {
         return Stream.of(
                 Arguments.of("markdown", "./results.txt"),
                 Arguments.of("json", "./results.md"),
-                Arguments.of("adoc", "./results.ad1"));
+                Arguments.of("ascii_doc", "./results.ad1"));
     }
 }
