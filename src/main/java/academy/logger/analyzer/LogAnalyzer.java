@@ -1,6 +1,7 @@
 package academy.logger.analyzer;
 
-import academy.logger.parser.AccessLogEntry;
+import academy.logger.dto.AnalysisResult;
+import academy.logger.dto.AccessLogEntry;
 import java.util.List;
 import java.util.stream.Stream;
 

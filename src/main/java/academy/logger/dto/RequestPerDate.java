@@ -1,4 +1,4 @@
-package academy.logger.analyzer;
+package academy.logger.dto;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;

@@ -1,4 +1,4 @@
-package academy.logger.parser;
+package academy.logger.dto;
 
 import java.time.OffsetDateTime;
 

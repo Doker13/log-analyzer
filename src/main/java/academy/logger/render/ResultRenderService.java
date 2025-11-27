@@ -1,6 +1,6 @@
 package academy.logger.render;
 
-import academy.logger.analyzer.AnalysisResult;
+import academy.logger.dto.AnalysisResult;
 import org.jetbrains.annotations.NotNull;
 
 public class ResultRenderService {

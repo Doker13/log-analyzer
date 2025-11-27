@@ -1,10 +1,10 @@
 package academy.logger.render;
 
-import academy.logger.analyzer.AnalysisResult;
-import academy.logger.analyzer.RequestPerDate;
-import academy.logger.analyzer.ResourceStat;
-import academy.logger.analyzer.ResponseCodeStat;
-import academy.logger.analyzer.ResponseSize;
+import academy.logger.dto.AnalysisResult;
+import academy.logger.dto.RequestPerDate;
+import academy.logger.dto.ResourceStat;
+import academy.logger.dto.ResponseCodeStat;
+import academy.logger.dto.ResponseSize;
 import academy.logger.util.HttpStatus;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

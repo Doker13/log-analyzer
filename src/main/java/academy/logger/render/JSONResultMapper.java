@@ -1,6 +1,6 @@
 package academy.logger.render;
 
-import academy.logger.analyzer.AnalysisResult;
+import academy.logger.dto.AnalysisResult;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import academy.logger.dto.ResolvedPath;
 import org.jetbrains.annotations.NotNull;
 
 public class PathResolver {

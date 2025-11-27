@@ -1,6 +1,14 @@
 package academy.logger.analyzer;
 
-import academy.logger.parser.AccessLogEntry;
+import academy.logger.dto.AnalysisResult;
+import academy.logger.dto.DetailedStats;
+import academy.logger.dto.GroupKey;
+import academy.logger.dto.RequestPerDate;
+import academy.logger.dto.ResourceStat;
+import academy.logger.dto.ResponseCodeStat;
+import academy.logger.dto.ResponseSize;
+import academy.logger.dto.SizeStats;
+import academy.logger.dto.AccessLogEntry;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;

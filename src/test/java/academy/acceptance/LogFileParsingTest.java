@@ -7,7 +7,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
 import academy.logger.IO.reader.FileReaderService;
-import academy.logger.parser.AccessLogEntry;
+import academy.logger.dto.AccessLogEntry;
 import academy.logger.parser.LogParserService;
 import java.io.IOException;
 import java.time.LocalDateTime;

@@ -1,6 +1,6 @@
 package academy.acceptance;
 
-import academy.logger.analyzer.AnalysisResult;
+import academy.logger.dto.AnalysisResult;
 import academy.logger.render.AsciiDocResultMapper;
 import academy.logger.render.JSONResultMapper;
 import academy.logger.render.MarkdownResultMapper;

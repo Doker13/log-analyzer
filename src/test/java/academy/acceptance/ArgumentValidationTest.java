@@ -10,7 +10,6 @@ import academy.logger.IO.writer.FormatType;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
 import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
@@ -111,7 +110,7 @@ public class ArgumentValidationTest {
 
         // Act & Assert
         assertThrows(
-                IOException.class, () -> fileWriterService.write("new content", existingFile, FormatType.MARKDOWN));
+                IllegalArgumentException.class, () -> fileWriterService.write("new content", existingFile, FormatType.MARKDOWN));
     }
 
     @ParameterizedTest

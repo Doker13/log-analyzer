@@ -1,5 +1,6 @@
 package academy.logger.parser;
 
+import academy.logger.dto.AccessLogEntry;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;

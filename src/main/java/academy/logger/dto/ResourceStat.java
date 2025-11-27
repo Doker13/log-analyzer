@@ -1,3 +1,3 @@
-package academy.logger.analyzer;
+package academy.logger.dto;
 
 public record ResourceStat(String resource, int totalRequestsCount) {}
