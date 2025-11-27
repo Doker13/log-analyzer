@@ -31,7 +31,7 @@ public class RemoteFileReader implements FileContentReader {
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofLines());
         } catch (java.net.http.HttpTimeoutException e) {
-            throw new IOException("Request timed out: " + path, e);
+            throw new IllegalArgumentException("Request timed out: " + path, e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException("Remote request interrupted", e);
