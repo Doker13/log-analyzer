@@ -30,6 +30,7 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
     private static final int SCALE = 2;
     private static final int MAX_SIZE_RESOURCES = 10;
 
+    @Override
     public AnalysisResult analyze(Stream<AccessLogEntry> entryStream, List<String> fileNames) {
         Objects.requireNonNull(entryStream);
         Objects.requireNonNull(fileNames);

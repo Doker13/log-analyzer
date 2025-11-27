@@ -18,6 +18,7 @@ public class MarkdownResultMapper implements ResultMapper {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final String LS = System.lineSeparator();
 
+    @Override
     public String toString(AnalysisResult analysisResult) {
         StringBuilder md = new StringBuilder();
 

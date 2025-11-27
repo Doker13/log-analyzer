@@ -13,6 +13,7 @@ public class NginxLogMapper implements LogMapper {
             .appendPattern("d/MMM/yyyy:HH:mm:ss Z")
             .toFormatter(Locale.ENGLISH);
 
+    @Override
     public AccessLogEntry toEntry(Matcher m) {
         String remoteAddr = m.group(1);
         String remoteUser = dashToNull(m.group(2));

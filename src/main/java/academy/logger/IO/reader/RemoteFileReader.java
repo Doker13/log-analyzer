@@ -17,6 +17,7 @@ public class RemoteFileReader implements FileContentReader {
     private final HttpClient client =
             HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 
+    @Override
     public Stream<String> read(String path) throws IOException {
         Objects.requireNonNull(path, "Remote URL must not be null");
 

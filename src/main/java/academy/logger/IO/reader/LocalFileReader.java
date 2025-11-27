@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 
 public class LocalFileReader implements FileContentReader {
 
+    @Override
     public Stream<String> read(String path) throws IOException {
         Objects.requireNonNull(path, "path must not be null");
 
