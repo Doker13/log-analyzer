@@ -12,10 +12,10 @@ public class ResultRenderService {
         this.resultMapper = resultMapper;
     }
 
-    public String toString(@NotNull AnalysisResult analysisResult) {
+    public String serialize(@NotNull AnalysisResult analysisResult) {
         String resultString;
         try {
-            resultString = resultMapper.toString(analysisResult);
+            resultString = resultMapper.serialize(analysisResult);
         } catch (Exception e) {
             throw new InternalErrorException("Error parsing result: " + e.getMessage());
         }

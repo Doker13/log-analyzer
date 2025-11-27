@@ -18,7 +18,7 @@ public class AsciiDocResultMapper implements ResultMapper {
     private static final String LS = System.lineSeparator();
 
     @Override
-    public String toString(AnalysisResult analysisResult) {
+    public String serialize(AnalysisResult analysisResult) {
         StringBuilder adoc = new StringBuilder();
         adoc.append("= Отчёт по анализу логов").append(LS).append(LS);
         adoc.append("== Общая информация").append(LS).append(LS);

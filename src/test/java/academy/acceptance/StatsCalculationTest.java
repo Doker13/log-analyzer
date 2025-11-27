@@ -48,7 +48,7 @@ class StatsCalculationTest {
             Stream<AccessLogEntry> entries = logParserService.parse(input, null, null);
             AnalysisResult result =
                     logAnalysisService.analyze(entries, input.keySet().stream().toList());
-            String resultStr = resultRenderService.toString(result);
+            String resultStr = resultRenderService.serialize(result);
             fileWriterService.write(resultStr, ACTUAL_JSON.toString(), FormatType.JSON);
 
             // Assert

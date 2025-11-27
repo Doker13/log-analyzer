@@ -34,7 +34,7 @@ public class StatsReportTest {
                 OBJECT_MAPPER.readValue(new File("src/test/resources/ideal.json"), AnalysisResult.class);
 
         // Act & Assert
-        Assertions.assertDoesNotThrow(() -> resultRenderService.toString(analysisResult));
+        Assertions.assertDoesNotThrow(() -> resultRenderService.serialize(analysisResult));
     }
 
     @Test
@@ -48,7 +48,7 @@ public class StatsReportTest {
                 OBJECT_MAPPER.readValue(new File("src/test/resources/ideal.json"), AnalysisResult.class);
 
         // Act & Assert
-        Assertions.assertDoesNotThrow(() -> resultRenderService.toString(analysisResult));
+        Assertions.assertDoesNotThrow(() -> resultRenderService.serialize(analysisResult));
     }
 
     @Test
@@ -62,6 +62,6 @@ public class StatsReportTest {
                 OBJECT_MAPPER.readValue(new File("src/test/resources/ideal.json"), AnalysisResult.class);
 
         // Act & Assert
-        Assertions.assertDoesNotThrow(() -> resultRenderService.toString(analysisResult));
+        Assertions.assertDoesNotThrow(() -> resultRenderService.serialize(analysisResult));
     }
 }

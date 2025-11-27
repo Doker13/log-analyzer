@@ -19,7 +19,7 @@ public class MarkdownResultMapper implements ResultMapper {
     private static final String LS = System.lineSeparator();
 
     @Override
-    public String toString(AnalysisResult analysisResult) {
+    public String serialize(AnalysisResult analysisResult) {
         StringBuilder md = new StringBuilder();
 
         md.append("#### Общая информация").append(LS).append(LS);

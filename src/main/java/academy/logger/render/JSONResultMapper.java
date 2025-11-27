@@ -16,7 +16,7 @@ public class JSONResultMapper implements ResultMapper {
     }
 
     @Override
-    public String toString(AnalysisResult analysisResult) throws JsonProcessingException {
+    public String serialize(AnalysisResult analysisResult) throws JsonProcessingException {
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(analysisResult);
     }
 }

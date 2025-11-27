@@ -92,7 +92,7 @@ public class Application implements Runnable {
             try (Stream<AccessLogEntry> logEntries = logParser.parse(input, from, to)) {
                 AnalysisResult analysisResult =
                         logAnalysis.analyze(logEntries, input.keySet().stream().toList());
-                String resultStr = resultRender.toString(analysisResult);
+                String resultStr = resultRender.serialize(analysisResult);
                 fileWriter.write(resultStr, outputPath, format);
             }
         } catch (UserInputException e) {
