@@ -39,7 +39,7 @@ public class RemoteFileReader implements FileContentReader {
         }
 
         if (response.statusCode() == 404) {
-            throw new IOException("Remote file not found (404): " + path);
+            throw new IllegalArgumentException("Remote file not found (404): " + path);
         }
         if (response.statusCode() != 200) {
             throw new IOException("Server returned error: " + response.statusCode() + " for " + path);

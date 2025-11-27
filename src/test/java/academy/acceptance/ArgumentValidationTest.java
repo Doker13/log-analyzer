@@ -7,9 +7,9 @@ import academy.Application;
 import academy.logger.IO.reader.FileReaderService;
 import academy.logger.IO.writer.FileWriterService;
 import academy.logger.IO.writer.FormatType;
+import academy.logger.exception.UserInputException;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
-import java.io.FileNotFoundException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
@@ -42,7 +42,7 @@ public class ArgumentValidationTest {
         String path = "src/test/resources/non_existent_log.txt";
 
         // Act & Assert
-        assertThrows(FileNotFoundException.class, () -> fileReaderService.read(List.of(path)));
+        assertThrows(UserInputException.class, () -> fileReaderService.read(List.of(path)));
     }
 
     @Test
@@ -52,7 +52,7 @@ public class ArgumentValidationTest {
         String path = "https://example.com/non-existent-log.txt";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> fileReaderService.read(List.of(path)));
+        assertThrows(UserInputException.class, () -> fileReaderService.read(List.of(path)));
     }
 
     @ParameterizedTest
@@ -63,7 +63,7 @@ public class ArgumentValidationTest {
         String path = "src/test/resources/sample" + extension;
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> fileReaderService.read(List.of(path)));
+        assertThrows(UserInputException.class, () -> fileReaderService.read(List.of(path)));
     }
 
     @ParameterizedTest
@@ -90,8 +90,7 @@ public class ArgumentValidationTest {
         String outputPath = "results." + format;
 
         // Act & Assert
-        assertThrows(
-                IllegalArgumentException.class, () -> fileWriterService.write("data", outputPath, FormatType.JSON));
+        assertThrows(UserInputException.class, () -> fileWriterService.write("data", outputPath, FormatType.JSON));
     }
 
     @ParameterizedTest
@@ -99,7 +98,7 @@ public class ArgumentValidationTest {
     @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
     void test6(String output) {
         // Arrange & Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> fileWriterService.write("test.md", output, FormatType.JSON));
+        assertThrows(UserInputException.class, () -> fileWriterService.write("test.md", output, FormatType.JSON));
     }
 
     @Test
@@ -110,7 +109,8 @@ public class ArgumentValidationTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class, () -> fileWriterService.write("new content", existingFile, FormatType.MARKDOWN));
+                UserInputException.class,
+                () -> fileWriterService.write("new content", existingFile, FormatType.MARKDOWN));
     }
 
     @ParameterizedTest

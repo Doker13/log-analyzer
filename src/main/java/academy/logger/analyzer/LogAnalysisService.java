@@ -1,7 +1,8 @@
 package academy.logger.analyzer;
 
-import academy.logger.dto.AnalysisResult;
 import academy.logger.dto.AccessLogEntry;
+import academy.logger.dto.AnalysisResult;
+import academy.logger.exception.InternalErrorException;
 import java.util.List;
 import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +15,7 @@ public class LogAnalysisService {
         try {
             return logAnalyzer.analyze(entries, fileNames);
         } catch (Exception e) {
-            throw new RuntimeException("Error analyzing logs: ", e);
+            throw new InternalErrorException("Error analyzing logs: " + e.getMessage(), e);
         }
     }
 }

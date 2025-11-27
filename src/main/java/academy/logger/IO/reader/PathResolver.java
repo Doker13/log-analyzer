@@ -1,5 +1,6 @@
 package academy.logger.IO.reader;
 
+import academy.logger.dto.ResolvedPath;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.DirectoryStream;
@@ -11,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import academy.logger.dto.ResolvedPath;
 import org.jetbrains.annotations.NotNull;
 
 public class PathResolver {
@@ -88,12 +88,12 @@ public class PathResolver {
         }
     }
 
-    private void validateExtension(String path) throws IOException {
+    private void validateExtension(String path) {
         String lower = path.toLowerCase();
         boolean hasValidExtension = ALLOWED_INPUT_EXTENSIONS.stream().anyMatch(lower::endsWith);
 
         if (!hasValidExtension) {
-            throw new IOException("Unsupported file format");
+            throw new IllegalArgumentException("Unsupported file format");
         }
     }
 

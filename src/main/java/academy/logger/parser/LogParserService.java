@@ -1,10 +1,10 @@
 package academy.logger.parser;
 
+import academy.logger.dto.AccessLogEntry;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
-import academy.logger.dto.AccessLogEntry;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +15,6 @@ public class LogParserService {
     private final LogParser parser = new NginxLogParser();
     private final LogMapper mapper = new NginxLogMapper();
 
-    @NotNull
     public Stream<AccessLogEntry> parse(
             @NotNull Map<String, Stream<String>> fileStreams, LocalDateTime from, LocalDateTime to) {
 
@@ -41,13 +40,13 @@ public class LogParserService {
                                                 if (isWithinTimeRange(logTime, from, to)) {
                                                     downstream.accept(logEntry);
                                                 }
-                                            } catch (Exception ex) {
+                                            } catch (Exception e) {
                                                 log.warn(
                                                         "Failed to map log in file {} at line {}: {} - error: {}",
                                                         fileName,
                                                         lineNumber.value - 1,
                                                         line.trim(),
-                                                        ex.toString());
+                                                        e.toString());
                                             }
                                         },
                                         () -> log.warn(

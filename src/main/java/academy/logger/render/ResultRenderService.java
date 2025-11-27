@@ -1,6 +1,7 @@
 package academy.logger.render;
 
 import academy.logger.dto.AnalysisResult;
+import academy.logger.exception.InternalErrorException;
 import org.jetbrains.annotations.NotNull;
 
 public class ResultRenderService {
@@ -12,11 +13,11 @@ public class ResultRenderService {
     }
 
     public String toString(@NotNull AnalysisResult analysisResult) {
-        String resultString = null;
+        String resultString;
         try {
             resultString = resultMapper.toString(analysisResult);
         } catch (Exception e) {
-            System.err.println("Error parsing result: " + e.getMessage());
+            throw new InternalErrorException("Error parsing result: " + e.getMessage());
         }
 
         return resultString;

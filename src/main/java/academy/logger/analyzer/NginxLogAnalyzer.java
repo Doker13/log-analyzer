@@ -1,5 +1,6 @@
 package academy.logger.analyzer;
 
+import academy.logger.dto.AccessLogEntry;
 import academy.logger.dto.AnalysisResult;
 import academy.logger.dto.DetailedStats;
 import academy.logger.dto.GroupKey;
@@ -8,7 +9,6 @@ import academy.logger.dto.ResourceStat;
 import academy.logger.dto.ResponseCodeStat;
 import academy.logger.dto.ResponseSize;
 import academy.logger.dto.SizeStats;
-import academy.logger.dto.AccessLogEntry;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -73,7 +73,7 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
     private DetailedStats buildDetailedStats(Map<GroupKey, Long> map) {
         int total = map.values().stream().mapToInt(Long::intValue).sum();
 
-        var topResource = map.entrySet().stream()
+        List<ResourceStat> topResource = map.entrySet().stream()
                 .filter(e -> e.getKey().resource() != null)
                 .collect(Collectors.groupingBy(e -> e.getKey().resource(), Collectors.summingLong(Map.Entry::getValue)))
                 .entrySet()
@@ -84,7 +84,7 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
                 .map(e -> new ResourceStat(e.getKey(), e.getValue().intValue()))
                 .toList();
 
-        var codeStats = map.entrySet().stream()
+        List<ResponseCodeStat> codeStats = map.entrySet().stream()
                 .filter(e -> e.getKey().status() != null)
                 .collect(Collectors.groupingBy(e -> e.getKey().status(), Collectors.summingLong(Map.Entry::getValue)))
                 .entrySet()
@@ -94,11 +94,11 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
                 .map(e -> new ResponseCodeStat(e.getKey(), e.getValue().intValue()))
                 .toList();
 
-        var perDateMap = map.entrySet().stream()
+        Map<LocalDate, Long> perDateMap = map.entrySet().stream()
                 .filter(e -> e.getKey().date() != null)
                 .collect(Collectors.groupingBy(e -> e.getKey().date(), Collectors.summingLong(Map.Entry::getValue)));
 
-        var requestsPerDate = perDateMap.entrySet().stream()
+        List<RequestPerDate> requestsPerDate = perDateMap.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .map(e -> {
                     LocalDate date = e.getKey();
@@ -111,7 +111,7 @@ public final class NginxLogAnalyzer implements LogAnalyzer {
                 })
                 .toList();
 
-        var uniqueProtocols = map.keySet().stream()
+        List<String> uniqueProtocols = map.keySet().stream()
                 .map(GroupKey::protocol)
                 .filter(Objects::nonNull)
                 .distinct()

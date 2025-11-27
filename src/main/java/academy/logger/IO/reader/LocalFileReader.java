@@ -14,11 +14,11 @@ public class LocalFileReader implements FileContentReader {
         Path filePath = Path.of(path);
 
         if (!Files.exists(filePath)) {
-            throw new IOException("File not found: " + filePath.toAbsolutePath());
+            throw new IllegalArgumentException("File not found: " + filePath.toAbsolutePath());
         }
 
         if (!Files.isRegularFile(filePath)) {
-            throw new IOException("Not a regular file: " + filePath.toAbsolutePath());
+            throw new IllegalArgumentException("Not a regular file: " + filePath.toAbsolutePath());
         }
 
         return Files.lines(filePath);
