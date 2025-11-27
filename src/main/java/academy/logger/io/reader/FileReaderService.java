@@ -1,4 +1,4 @@
-package academy.logger.IO.reader;
+package academy.logger.io.reader;
 
 import academy.logger.dto.ResolvedPath;
 import academy.logger.exception.InternalErrorException;

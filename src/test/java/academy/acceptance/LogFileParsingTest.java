@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import academy.logger.IO.reader.FileReaderService;
+import academy.logger.io.reader.FileReaderService;
 import academy.logger.dto.AccessLogEntry;
 import academy.logger.parser.LogParserService;
 import java.io.IOException;

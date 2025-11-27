@@ -1,4 +1,4 @@
-package academy.logger.IO.writer;
+package academy.logger.io.writer;
 
 import academy.logger.exception.InternalErrorException;
 import academy.logger.exception.UserInputException;

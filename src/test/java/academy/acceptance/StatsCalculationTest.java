@@ -2,9 +2,9 @@ package academy.acceptance;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
-import academy.logger.IO.reader.FileReaderService;
-import academy.logger.IO.writer.FileWriterService;
-import academy.logger.IO.writer.FormatType;
+import academy.logger.io.reader.FileReaderService;
+import academy.logger.io.writer.FileWriterService;
+import academy.logger.io.writer.FormatType;
 import academy.logger.analyzer.LogAnalysisService;
 import academy.logger.dto.AccessLogEntry;
 import academy.logger.dto.AnalysisResult;

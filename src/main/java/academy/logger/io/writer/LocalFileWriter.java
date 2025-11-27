@@ -1,4 +1,4 @@
-package academy.logger.IO.writer;
+package academy.logger.io.writer;
 
 import java.io.IOException;
 import java.nio.file.Files;
