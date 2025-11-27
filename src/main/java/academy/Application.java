@@ -9,10 +9,8 @@ import academy.logger.io.reader.FileReaderService;
 import academy.logger.io.writer.FileWriterService;
 import academy.logger.io.writer.FormatType;
 import academy.logger.parser.LogParserService;
-import academy.logger.render.AsciiDocResultMapper;
-import academy.logger.render.JSONResultMapper;
-import academy.logger.render.MarkdownResultMapper;
 import academy.logger.render.ResultMapper;
+import academy.logger.render.ResultMapperFactory;
 import academy.logger.render.ResultRenderService;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
@@ -78,12 +76,7 @@ public class Application implements Runnable {
 
     @Override
     public void run() {
-        ResultMapper resultMapper = null;
-        switch (format) {
-            case ASCII_DOC -> resultMapper = new AsciiDocResultMapper();
-            case MARKDOWN -> resultMapper = new MarkdownResultMapper();
-            case JSON -> resultMapper = new JSONResultMapper();
-        }
+        ResultMapper resultMapper = ResultMapperFactory.createResultMapper(format);
         ResultRenderService resultRender = new ResultRenderService(resultMapper);
 
         try {
