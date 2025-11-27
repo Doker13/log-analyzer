@@ -1,13 +1,13 @@
 package academy;
 
-import academy.logger.io.reader.FileReaderService;
-import academy.logger.io.writer.FileWriterService;
-import academy.logger.io.writer.FormatType;
 import academy.logger.analyzer.LogAnalysisService;
 import academy.logger.dto.AccessLogEntry;
 import academy.logger.dto.AnalysisResult;
 import academy.logger.exception.InternalErrorException;
 import academy.logger.exception.UserInputException;
+import academy.logger.io.reader.FileReaderService;
+import academy.logger.io.writer.FileWriterService;
+import academy.logger.io.writer.FormatType;
 import academy.logger.parser.LogParserService;
 import academy.logger.render.AsciiDocResultMapper;
 import academy.logger.render.JSONResultMapper;

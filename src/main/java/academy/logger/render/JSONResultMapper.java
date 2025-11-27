@@ -8,11 +8,15 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 public class JSONResultMapper implements ResultMapper {
 
-    @Override
-    public String toString(AnalysisResult analysisResult) throws JsonProcessingException {
-        ObjectMapper objectMapper = new ObjectMapper();
+    private final static ObjectMapper objectMapper = new ObjectMapper();
+
+    static {
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    }
+
+    @Override
+    public String toString(AnalysisResult analysisResult) throws JsonProcessingException {
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(analysisResult);
     }
 }

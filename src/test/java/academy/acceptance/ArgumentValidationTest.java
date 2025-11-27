@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.Application;
+import academy.logger.exception.UserInputException;
 import academy.logger.io.reader.FileReaderService;
 import academy.logger.io.writer.FileWriterService;
 import academy.logger.io.writer.FormatType;
-import academy.logger.exception.UserInputException;
 import academy.logger.util.LocalDateTimeConverter;
 import academy.logger.util.TimeValidator;
 import java.time.LocalDateTime;
