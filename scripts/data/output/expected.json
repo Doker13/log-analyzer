@@ -6,8 +6,8 @@
   "totalRequestsCount": 256,
   "responseSizeInBytes": {
     "average": 206.05,
-    "max": 3318.0,
-    "p95": 382.0
+    "max": 3318.00,
+    "p95": 382.00
   },
   "resources": [
     {
@@ -36,13 +36,13 @@
   "requestsPerDate": [
     {
       "date": "2015-05-01",
-      "weekday": "Friday",
+      "weekday": "FRIDAY",
       "totalRequestsCount": 1,
       "totalRequestsPercentage": 0.39
     },
     {
       "date": "2015-05-17",
-      "weekday": "Sunday",
+      "weekday": "SUNDAY",
       "totalRequestsCount": 255,
       "totalRequestsPercentage": 99.61
     }
