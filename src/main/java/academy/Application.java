@@ -78,7 +78,6 @@ public class Application implements Runnable {
     public void run() {
         ResultMapper resultMapper = ResultMapperFactory.createResultMapper(format);
         ResultRenderService resultRender = new ResultRenderService(resultMapper);
-        log.warn("123");
 
         try {
             TimeValidator.isValidTime(from, to);
