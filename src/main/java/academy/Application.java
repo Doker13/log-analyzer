@@ -18,8 +18,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import picocli.CommandLine;
 
 @CommandLine.Command(
@@ -29,7 +29,7 @@ import picocli.CommandLine;
         description = "Nginx logs analyzer CLI application.")
 public class Application implements Runnable {
 
-    private static final Logger log = LoggerFactory.getLogger(Application.class);
+    private static final Logger log = LogManager.getLogger(Application.class);
     private final FileReaderService fileReader = new FileReaderService();
     private final FileWriterService fileWriter = new FileWriterService();
     private final LogParserService logParser = new LogParserService();
@@ -78,6 +78,7 @@ public class Application implements Runnable {
     public void run() {
         ResultMapper resultMapper = ResultMapperFactory.createResultMapper(format);
         ResultRenderService resultRender = new ResultRenderService(resultMapper);
+        log.warn("123");
 
         try {
             TimeValidator.isValidTime(from, to);

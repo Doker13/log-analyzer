@@ -5,12 +5,12 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class LogParserService {
-    private static final Logger log = LoggerFactory.getLogger(LogParserService.class);
+    private static final Logger log = LogManager.getLogger(LogParserService.class);
 
     private final LogParser parser = new NginxLogParser();
     private final LogMapper mapper = new NginxLogMapper();
